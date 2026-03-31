@@ -1,8 +1,5 @@
 <?php 
-    $numbers = [12,7,25,3,18,9,10,21];
-    $menorNumero = 0;
-    $numerosPares = 0;
-    $numerosImpares = 0;
+    $numbers = [12,7,25,3,18,9,10,21];
     
     function tamanhoArray($array){
         $tamanho = 0;
