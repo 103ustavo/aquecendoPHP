@@ -5,9 +5,8 @@ $tasks = [
     ['id' => 3, 'title' => 'Ler 10 páginas', 'done' => false],
 
 ];
-// $options = [1 => 'Listar tarefas', 2 => 'Adicionar tarefa',3 => 'Concluir tarefa', 4 => 'Remover tarefa', 5 => 'Sair'];
 
-function listarTarefas(array $tasks)
+function listTasks(array $tasks)
 {
     $listed_tasks = "";
     foreach ($tasks as $task) {
@@ -16,18 +15,12 @@ function listarTarefas(array $tasks)
     return $listed_tasks;
 }
 
-function adicionarTarefas(array $tasks)
+function addTasks(array &$tasks)
 {
     $task_title = readline("Título da tarefa: ");
     $task_id = getNextID($tasks);
     $tasks[] = ['id' => $task_id, 'title' => $task_title, 'done' => false];
-    echo "\n [$task_id] Tarefa adicionada. ";
-}
-// echo "\nDISCREPENCIA!!! ".$task['id']." === ".$id;
-function verifyID(array $tasks, $new_id)
-{
-    foreach ($tasks as $task) {
-    }
+    echo "\n[$task_id] [$task_title] Tarefa adicionada. ";
 }
 
 function getNextID(array $tasks)
@@ -35,38 +28,101 @@ function getNextID(array $tasks)
     return max(array_column($tasks, 'id')) + 1;
 }
 
+function deleteTask(array &$tasks){
+    $id = readline("Digite o ID da tarefa: ");
+    $task = findTaskIndexById($tasks, $id);
 
-function showMenu($tasks)
-{
-    while (true) {
-        echo "1. Listar tarefas\n2. Adicionar tarefa\n3. Concluir tarefa\n4. Remover tarefa\n5. Sair\n";
-        $option = readline(": ");
-        switch ($option) {
-            case 1:
-                echo "\n".listarTarefas($tasks)."\n";
-                break;
-            case 2:
-                echo "\n".adicionarTarefas($tasks)."\n";
-                break;
-            case 3:
-                echo "digitou 3 ";
-                break;
-            case 4:
-                echo "digitou 4 ";
-                break;
-            case 5:
-                return false;
-        }
+    switch ($task) {
+        case $task['code'] == "empty":
+            echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
+            break;
+        case $task['code'] == "not_found":
+            echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
+            break;
+        case $task['code'] == "found":
+            $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] removida.\e[0m\n";
+            unset($tasks[$task['index']]);
+            echo $message;
     }
 }
 
-showMenu($tasks);
 
-// showMenu();
-// $option = readline(": ");
+function finishTask(array &$tasks)
+{
+    $id = readline("Digite o ID da tarefa: ");
+    $task = findTaskIndexById($tasks, $id);
+    // if ($task == "empty") {
+    //     echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
+    // } elseif ($task == "not_found") {
+    //     echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
+    // } else {
+    //     $tasks[$task]['done'] = true;
+    //     echo "\n\e[1;32mTarefa [" . $tasks[$task]['title'] . "] concluída.\e[0m\n";
+    // }
+    switch ($task) {
+        case $task['code'] == "empty":
+            echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
+            break;
+        case $task['code'] == "not_found":
+            echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
+            break;
+        case $task['code'] == "found":
+            $tasks[$task['index']]['done'] = true;
+            echo "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] concluída.\e[0m\n";
+    }
+}
 
-// readline_add_history($option);
-// print_r(readline_list_history());
+function findTaskIndexById($tasks, $id)
+{
+    switch ($id) {
+        case strlen($id) == 0:
+            return ['index' => null, 'code' => "empty"];
+            break;
+        case array_search($id, array_column($tasks, 'id')) === false:
+            return ['index' => null, 'code' => "not_found"];
+            break;
+        default:
+            foreach ($tasks as $index => $task) {
+                if ($task['id'] == $id) {
+                    return ['index' => $index, 'code' => "found"];
+                }
+            }
+    }
+    // if (strlen($id) == 0) {
+    //     return ['index' => null, 'code' => "empty"];
+    // } elseif (array_search($id, array_column($tasks, 'id')) === false) {
+    //     return ['index' => null, 'code' => "not_found"];
+    // } else {
+    //     foreach ($tasks as $index => $task) {
+    //         if ($task['id'] == $id) {
+    //             return ['index' => $index, 'code' => "found"];
+    //         }
+    //     }
+    // }
+}
 
-// echo getNextID($tasks);
-// echo listarTarefas($tasks);
+function showMenu($tasks)
+{
+    echo "1. Listar tarefas\n2. Adicionar tarefa\n3. Concluir tarefa\n4. Remover tarefa\n5. Sair\n";
+}
+
+while (true) {
+    showMenu($tasks);
+    $option = readline(": ");
+    switch ($option) {
+        case 1:
+            echo "\n" . listTasks($tasks) . "\n";
+            break;
+        case 2:
+            echo "\n" . addTasks($tasks) . "\n";
+            break;
+        case 3:
+            echo "\n" . finishTask($tasks);
+            break;
+        case 4:
+            echo "\n" . deleteTask($tasks);
+            break;
+        case 5:
+            return false;
+    }
+}
