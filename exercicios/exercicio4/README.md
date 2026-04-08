@@ -1,6 +1,31 @@
 # Exercício 4
 
-### **Sistema de tarefas no terminal com banco de dados (Podes reutilizar o código do exercício 3, mas adaptando ao uso de banco)**
+### **Sistema de tarefas no terminal com banco de dados**
+
+#### Execução
+
+##### Pré-requisitos
+
+- PHP
+- MySQL, instalados na máquina  
+
+Instalando e configurando o XAMPP já basta para rodar este exercício.  
+[https://www.apachefriends.org/pt_br/index.html]
+
+Após a instalação, configurar as variáveis de ambiente PATH (podendo ser do sistema inteiro ou apenas do seu usuário) adicionando o caminho do diretório onde está instalado o PHP, dentro da pasta XAMPP.
+
+E.g. `C:\xampp\php` -> configurado na variável de ambiente PATH, para permiter execução em terminais.
+
+Após a configuração, abra o painel de controle do XAMPP e inicie os serviços Apache e MySQL.
+
+Em seguida, 
+clone o repositório e você poderá executar os arquivos.
+```
+git clone https://github.com/103ustavo/aquecendoPHP.git
+cd aquecendoPHP
+cd exercicios/exercicio04
+php index.php
+```
 
 #### Objetivo
 
@@ -87,3 +112,5 @@ Escolha uma opção: 1
 [1] Estudar PHP - Pendente  
 [2] Treinar - Concluída  
 [3] Ler 10 páginas - Pendente
+
+
