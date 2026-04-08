@@ -1,32 +1,15 @@
 <?php
-// $tasks = [
-//     ['id' => 1, 'title' => 'Estudar PHP', 'done' => false],
-//     ['id' => 2, 'title' => 'Treinar', 'done' => true],
-//     ['id' => 3, 'title' => 'Ler 10 páginas', 'done' => false],
-
-// ];
-
-use Dom\Mysql;
-
 $server_name = "localhost";
 $username = "root";
 $password = "";
 $database_name = "exercicio4";
 
-function create_database_connection($server_name, $username, $password, $database_name)
+function create_database_connection(string $server_name, string $username, string $password, string $database_name)
 {
     return mysqli_connect($server_name, $username, $password, $database_name);
 }
-// function check_database_connection($connection)
-// {
-//     if (!$connection) {
-//         die("\n\e[1;31mConnection failed: \e[0m" . mysqli_connect_error() . "\n");
-//         return false;
-//     }
-//     return true;
-// }
 
-function show_database_results($connection, $query)
+function show_database_results(mysqli $connection, string $query)
 {
     $result = mysqli_query($connection, $query);
     // $result_array = [];
@@ -40,19 +23,16 @@ function show_database_results($connection, $query)
     }
 }
 
-function getTasks($connection, $query)
+function getTasks(mysqli $connection)
 {
+    $query = "SELECT * FROM tasks";
     foreach (show_database_results($connection, $query) as $i) {
         $tasks[] = $i;
     }
     return $tasks;
 }
 
-// function ping_database_connection($connection){
-
-// }
-
-function close_database_connection($connection)
+function close_database_connection(\mysqli $connection)
 {
     if (mysqli_close($connection)) {
         return true;
@@ -70,23 +50,31 @@ function listTasks(array $tasks)
     return $listed_tasks;
 }
 
-function addTasks(array &$tasks)
+function addTasks(mysqli $connection)
 {
     $task_title = readline("Título da tarefa: ");
-    $task_id = getNextID($tasks);
-    $tasks[] = ['id' => $task_id, 'title' => $task_title, 'done' => false];
-    echo "\n[$task_id] [$task_title] Tarefa adicionada. ";
+    $query = "INSERT INTO tasks (title,done) VALUES ('{$task_title}',0)";
+    if (mysqli_query($connection, $query)) {
+        $task_id = mysqli_insert_id($connection);
+        echo "\n\e[1;32m[{$task_id}] [$task_title] Tarefa adicionada\e[0m. ";
+    } else {
+        echo "\n\e[1;31mErro ao adicionar tarefa [{$task_title}]: \e[0m\n" . mysqli_error($connection);
+    }
+    // $task_id = getNextID($tasks);
+    // $tasks[] = ['id' => $task_id, 'title' => $task_title, 'done' => false];
+    // echo "\n[$task_id] [$task_title] Tarefa adicionada. ";
 }
 
-function getNextID(array $tasks)
-{
-    return max(array_column($tasks, 'id')) + 1;
-}
+// function getNextID(array $tasks)
+// {
+//     return max(array_column($tasks, 'id')) + 1;
+// }
 
-function deleteTask(array &$tasks)
+function deleteTask(array &$tasks, mysqli $connection)
 {
     $id = readline("Digite o ID da tarefa: ");
     $task = findTaskIndexById($tasks, $id);
+    $query = "DELETE FROM tasks WHERE id={$id}";
 
     switch ($task) {
         case $task['code'] == "empty":
@@ -97,16 +85,20 @@ function deleteTask(array &$tasks)
             break;
         case $task['code'] == "found":
             $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] removida.\e[0m\n";
-            unset($tasks[$task['index']]);
-            echo $message;
+            $message_error = "\n\e[1;31mNão foi possível remover tarefa.\e[0m\n";
+            if (mysqli_query($connection, $query)) {
+                echo $message;
+            } else {
+                echo $message_error;
+            }
     }
 }
 
-
-function finishTask(array &$tasks)
+function finishTask(array &$tasks, mysqli $connection)
 {
     $id = readline("Digite o ID da tarefa: ");
     $task = findTaskIndexById($tasks, $id);
+    $query = "UPDATE tasks SET done = 1 WHERE id={$id}";
     // if ($task == "empty") {
     //  echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
     // } elseif ($task == "not_found") {
@@ -123,15 +115,20 @@ function finishTask(array &$tasks)
             echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
             break;
         case $task['code'] == "found":
-            $tasks[$task['index']]['done'] = true;
-            echo "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] concluída.\e[0m\n";
+            $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] concluída.\e[0m\n";
+            $message_error = "\n\e[1;31mNão foi possível concluir tarefa.\e[0m\n";
+            if (mysqli_query($connection, $query)) {
+                echo $message;
+            } else {
+                echo $message_error;
+            }
     }
 }
 
-function findTaskIndexById($tasks, $id)
+function findTaskIndexById(array $tasks, string $id)
 {
     switch ($id) {
-        case strlen($id) == 0:
+        case is_null($id):
             return ['index' => null, 'code' => "empty"];
             break;
         case array_search($id, array_column($tasks, 'id')) === false:
@@ -157,46 +154,37 @@ function findTaskIndexById($tasks, $id)
     // }
 }
 
-function showMenu($tasks)
+function showMenu()
 {
     echo "1. Listar tarefas\n2. Adicionar tarefa\n3. Concluir tarefa\n4. Remover tarefa\n5. Sair\n";
 }
 
-function runMain($tasks)
+function runMain(mysqli $connection)
 {
     while (true) {
-        showMenu($tasks);
+        showMenu();
+        $tasks = getTasks($connection);
         $option = readline(": ");
         switch ($option) {
             case 1:
                 echo "\n" . listTasks($tasks) . "\n";
                 break;
             case 2:
-                echo "\n" . addTasks($tasks) . "\n";
+                echo "\n" . addTasks($connection) . "\n";
                 break;
             case 3:
-                echo "\n" . finishTask($tasks);
+                echo "\n" . finishTask($tasks, $connection);
                 break;
             case 4:
-                echo "\n" . deleteTask($tasks);
+                echo "\n" . deleteTask($tasks, $connection);
                 break;
             case 5:
                 return false;
         }
     }
+    close_database_connection($connection);
 }
 
-$query = "SELECT * from tasks";
+
 $connection = create_database_connection($server_name, $username, $password, $database_name);
-
-// echo array_column(show_database_results($connection,$query),"title")[0];
-// $tasks = [];
-// foreach(show_database_results($connection,$query) as $i){
-//     foreach($i as $key => $value){
-//         $tasks[$key] = $value;
-//     }
-// }
-// print_r($tasks);
-
-print_r(getTasks($connection,$query));
-close_database_connection($connection);
+runMain($connection);
