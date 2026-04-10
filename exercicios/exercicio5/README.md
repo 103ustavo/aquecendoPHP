@@ -24,7 +24,7 @@ clone o repositório e você poderá executar os arquivos.
 ```
 git clone https://github.com/103ustavo/aquecendoPHP.git
 cd aquecendoPHP
-cd exercicios/exercicio04
+cd exercicios/exercicio05
 php index.php
 ```
 
