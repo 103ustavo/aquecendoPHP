@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "teste",
+      "email": "teste@teste.com",
+      "password": "teste"
+    },
+    {
+      "id": 2,
+      "name": "Edinaldo Pereira",
+      "email": "edinaldo_pereira@gmail.com",
+      "password": "edinaldinho123"
+    },
+    {
+      "id":3,
+      "name":"Beatriz Aparecida Baptista",
+      "email":"beatrizaparecidabaptista@luxafit.com.br",
+      "password": "fO0uB1Gz9i"
+    }
+  ]
+}
