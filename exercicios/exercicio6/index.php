@@ -4,28 +4,47 @@ require "config.php";
 require "users_functions.php";
 require "login_functions.php";
 
+session_start(['name' => 'User-Session']);
+if (checkSession()) {
+    header("Location:dashboard.php");
+}
+
 $message = "";
 $connection = create_db_connection($server_name, $username, $password, $database_name);
 
 if (isset($_POST['login_button'])) {
-    if (checkEmptyInputs()) {
-        $message = '<p class="error">Please enter your name and password</p>';
+    if (checkEmptyInputs('formLogin')) {
+        $message = '<p class="error">Please enter your email and password</p>';
     } else {
-        $name = sanitize($_POST['name']);
+        $email = sanitize($_POST['email']);
         $password = sanitize($_POST['password']);
-        // $name = filter_input(INPUT_POST,"name",FILTER_SANITIZE_SPECIAL_CHARS);
+        // $email = filter_input(INPUT_POST,"email",FILTER_SANITIZE_SPECIAL_CHARS);
         // $password = filter_input(INPUT_POST,"password",FILTER_SANITIZE_SPECIAL_CHARS);
-        $user = getUser($connection, $name);
+        $user = getUser($connection, $email);
 
         if (!$user) {
-            $message = "<p class='error'>Login inválido</p>";
+            $message = "<p id='error' class='error'>Invalid credentials</p>";
         } else {
             $user_hash = $user['password'];
 
             if (checkPassword($password, $user_hash)) {
-                $message = "<p class='success'>Login com sucesso!!</p>";
+                // if (createSession(['id' => $user['id'], 'name' => $user['name'], 'email' => $user['email']])) {
+                //     header("Location: http://$host$uri/dashboard.php");
+                // } else {
+                //     $message = "<p id='info' class='error'>An error occured during the session creation</p>";
+                // }
+                $_SESSION['id'] = $user['id'];
+                $_SESSION['name'] = $user['name'];
+                $_SESSION['email'] = $user['email'];
+                header("Location: dashboard.php");
+                print_r($_SESSION);
+                // var_dump((!isset($_SESSION['id'])) && (!isset($_SESSION['name'])) && (!isset($_SESSION['email'])));
+
             } else {
-                $message = "<p class='error'>Login inválido</p>";
+                unset($_SESSION['id']);
+                unset($_SESSION['name']);
+                unset($_SESSION['email']);
+                $message = "<p id='error' class='error'>Invalid credentials</p>"; // pra avançar pro próximo passo, tem que continuar daqui
             }
         }
     }
@@ -34,18 +53,22 @@ if (isset($_POST['login_button'])) {
 
 <!doctype html>
 <html lang="en" data-bs-theme="dark">
-<?php require 'components/head.php' ?>
+
+<head>
+    <title>Log-in</title>
+    <?php require 'components/head.php'  ?>
+</head>
 
 <body>
     <?php include "components/header.php"; ?>
     <main>
         <div class="form-login w-100 m-auto">
-            <form action="index.php" method="POST" id="formLogin">
+            <form action="index.php" method="POST" id="formLogin" novalidate>
                 <div class="text-white">
                     <h1 class="h3 mb-3 fw-normal">Log-in</h1>
                     <div class="mb-3">
-                        <label class="form-label" for="inputName">Name</label>
-                        <input class="form-control" type="text" name="name" id="loginName" placeholder="Your name" />
+                        <label class="form-label" for="inputEmail">Email</label>
+                        <input class="form-control" type="email" name="email" id="loginEmail" placeholder="Your email" onchange="checkInputs(loginInputs)" />
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="inputPassword">Password</label>

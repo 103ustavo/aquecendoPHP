@@ -1,7 +1,38 @@
+<?php
+require 'database.php';
+require 'config.php';
+require "users_functions.php";
+require "login_functions.php";
+
+session_start(['name' => 'User-Session']);
+if (checkSession()) {
+    header("Location:dashboard.php");
+}
+
+$message = "";
+$connection = create_db_connection($server_name, $username, $password, $database_name);
+
+if (isset($_POST['signin_button'])) {
+    if (checkEmptyInputs('formSignin')) {
+        $message = '<p class="error">Please enter your name and password</p>';
+    } else {
+        $email = sanitize($_POST['email']);
+        $name = sanitize($_POST['name']);
+        $password = password_hash(sanitize($_POST['password']), PASSWORD_BCRYPT);
+        print_r(createUser($connection, $name, $email, $password));
+    }
+}
+
+?>
+
 <!doctype html>
 <html lang="en" data-bs-theme="dark">
 
-<?php require 'components/head.php' ?>
+<head>
+    <title>Sign-In</title>
+    <?php require 'components/head.php'  ?>
+</head>
+
 
 <body>
     <?php include 'components/header.php' ?>
@@ -25,7 +56,8 @@
                 </div>
                 <span id="error" style="display:none;"></span>
                 <span id="info" style="display:none;"></span>
-                <button class="btn btn-primary w-100" type="submit" name="signin_button" onclick="return submitForm('signin')">Sign in</button>
+                <?php echo $message; ?>
+                <button class="btn btn-primary w-100" type="submit" name="signin_button" value="submitted" onclick="return submitForm('signin')">Sign in</button>
             </form>
         </div>
     </main>

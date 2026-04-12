@@ -8,12 +8,26 @@ function sanitize($data)
     return $data;
 }
 
-function checkEmptyInputs()
+function checkPassword($password, $hash)
 {
-    if ($_POST['login_button'] == "submitted" && $_POST['name'] && $_POST['password']) {
-        return false;
-    } else {
-        // return true;
-        return '<p class="error">Please enter your name and password</p>';
+    return password_verify($password, $hash);
+}
+
+function checkEmptyInputs(string $form)
+{
+    switch ($form) {
+        case $form == "formLogin":
+            if ($_POST['login_button'] == "submitted" && $_POST['email'] && $_POST['password']) {
+                return false;
+            } else {
+                return true;
+            };
+            break;
+        case $form == "formSignin":
+            if ($_POST['signin_button'] == "submitted" && $_POST['email'] && $_POST['name'] && $_POST['password']) {
+                return false;
+            } else {
+                return true;
+            }
     }
 }

@@ -17,6 +17,12 @@
       "name":"Beatriz Aparecida Baptista",
       "email":"beatrizaparecidabaptista@luxafit.com.br",
       "password": "fO0uB1Gz9i"
+    },
+        {
+      "id":6,
+      "name":"fazendoTeste",
+      "email":"abracadabra@gmial.com",
+      "password": "password123"
     }
   ]
 }

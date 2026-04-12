@@ -1,11 +1,16 @@
 const signinEmail = document.getElementById("signinEmail");
 const signinName = document.getElementById("signininputName");
 const signinPassword = document.getElementById("signinPassword");
-const loginName = document.getElementById("loginName");
+
+const loginEmail = document.getElementById("loginEmail");
 const loginPassword = document.getElementById("loginPassword");
+
 const errorSpan = document.getElementById("error");
 const infoSpan = document.getElementById("info");
+const pError = document.querySelector("p.error");
 const inputs = document.getElementsByTagName("input");
+const myAccount = document.getElementById("myAccount");
+const mainDashboard = document.getElementById("main");
 
 const signinInputs = {
   email: 0,
@@ -13,7 +18,7 @@ const signinInputs = {
   password: 0,
 };
 const loginInputs = {
-  name: 0,
+  email: 0,
   password: 0,
 };
 
@@ -63,7 +68,8 @@ function submitForm(form) {
     } else if (signinInputs.email) {
       showError("Please type an email");
       return false;
-    } else if (!validateEmail(signinEmail.value)) { // regex funcionando direitinho, com exceção que ele deixa passar o email com um espaço inicial?????
+    } else if (!validateEmail(signinEmail.value)) {
+      // regex funcionando direitinho, com exceção que ele deixa passar o email com um espaço inicial?????
       showError("Please type correctly an email");
       return false;
     } else if (signinInputs.name) {
@@ -74,18 +80,19 @@ function submitForm(form) {
       return false;
     } else {
       errorSpan.style.display = "none";
-      showMessage(
-        "Calma, tá tudo certinho só falta o servidor verificar isso :)",
-      );
-      return false; // mudar isso aqui, pro PHP aceitar os dados
+      //   showMessage("Calma, tá tudo certinho só falta o servidor verificar isso :)");
+      return true; // mudar isso aqui, pro PHP aceitar os dados
     }
   } else if (form == "login") {
     checkInputs(loginInputs);
-    if (loginInputs.name && loginInputs.password) {
-      showError("Please type your name and password");
+    if (loginInputs.email && loginInputs.password) {
+      showError("Please type your email and password");
       return false;
-    } else if (loginInputs.name) {
-      showError("Please type your name");
+    } else if (loginInputs.email) {
+      showError("Please type your email");
+      return false;
+    } else if (!validateEmail(loginEmail.value)) {
+      showError("Please type correctly an email");
       return false;
     } else if (loginInputs.password) {
       showError("Please type your password");
@@ -93,15 +100,29 @@ function submitForm(form) {
     } else {
       errorSpan.style.display = "none";
       showMessage("Sending login data...");
-      return false; // mudar isso aqui, pro PHP aceitar os dados
+      return true; // mudar isso aqui, pro PHP aceitar os dados
     }
+    // switch (loginInputs) {
+    //   case loginInputs.email && loginInputs.password:
+    //     showError("Please type your email and password");
+    //     return false;
+    //   case loginInputs.email:
+    //     showError("Please type your email");
+    //     return false;
+    //   case !validateEmail(loginInputs.value):
+    //     showError("Please type correctly your email");
+    //     return false;
+    //   case loginInputs.password:
+    //     showError("Please type your password");
+    //     return false;
+    // }
   }
 }
 
 function validateEmail(email) {
   // regex encontrado-> https://regex101.com/r/SOgUIV/2
   return email.match(/^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$/) == null ? false : true;
-}
+} // se não estiver em formato de email, retorna false, se estiver em formato de email, retorna true
 
 function sanitizeInput(input) {
   return input
@@ -112,3 +133,13 @@ function sanitizeInput(input) {
     .replace(/'/g, "&#039;")
     .replace(/!/g, "&excl;");
 }
+
+function showDashboard(){
+  mainDashboard.style.display="block";
+  myAccount.style.display="none";
+}
+
+document.getElementById("myAccountButton").addEventListener("click",()=>{
+  mainDashboard.style.display="none";
+  myAccount.style.display="block"
+})
