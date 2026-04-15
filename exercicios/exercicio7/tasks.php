@@ -1,8 +1,8 @@
 <?php
-function getTasks(mysqli $connection)
+function getTasks(mysqli $connection, $user_id): array
 {
-    $query = "SELECT * FROM tasks";
-    foreach (show_database_results($connection, $query) as $i) {
+    $query = "SELECT * FROM tasks WHERE user_id='$user_id'";
+    foreach (showResultsDB($connection, $query) as $i) {
         $tasks[] = $i;
     }
     return $tasks;
@@ -10,11 +10,23 @@ function getTasks(mysqli $connection)
 
 function listTasks(array $tasks)
 {
-    $listed_tasks = "";
     foreach ($tasks as $task) {
-        $listed_tasks .= "[" . $task['id'] . "] " . $task['title'] . " - " . ($task['done'] ? "\e[1;32mConcluída\e[0m" : "\e[1;33mPendente\e[0m") . "\n";
+        $task['done'] = $task['done'] ? "Concluída" : "Pendente";
+        if ($task['done'] == "Concluída") {
+            $input = "<input type=\"checkbox\" class=\"form-check-input\" id=\"task{$task["id"]}\" checked>";
+        } else {
+            $input = "<input type=\"checkbox\" class=\"form-check-input\" id=\"task{$task["id"]}\">";
+        }
+
+        require "components/modal.php";
+        require "components/card.php";
+        echo "
+        <div class=\"d-grid gap-0 row-gap-3 column-gap-3\" style=\"grid-template-columns: repeat(3,1fr); \">
+        {$card}
+        {$modal}
+        </div>
+        ";
     }
-    return $listed_tasks;
 }
 
 function addTasks(mysqli $connection)
