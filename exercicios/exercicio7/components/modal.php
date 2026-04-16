@@ -10,8 +10,15 @@ $modal = "<div class=\"modal fade\" tabindex=\"-1\" id=\"deleteTask{$task['id']}
                     <p>Are you sure, you want to delete <strong>{$task['title']}</strong>?</p>
                 </div>
                 <div class=\"modal-footer\">
-                    <button type=\"button\" class=\"btn btn-secondary\" data-bs-dismiss=\"modal\">Close</button>
-                    <button type=\"button\" class=\"btn btn-danger\">Delete now</button>
+                <div class=\"me-auto\">
+                    <div id=\"spinner-modal{$task['id']}\" class=\"spinner-border\" role=\"status\" style=\"display:none;\">
+                        <span class=\"visually-hidden\">Loading...</span>
+                    </div>
+                </div>
+                    <form>
+                        <button type=\"button\" class=\"btn btn-secondary\" data-bs-dismiss=\"modal\">Close</button>
+                        <button type=\"button\" class=\"btn btn-danger\" name=\"deleteTask\" onclick=\"deleteTaskEvent({$task['id']})\">Delete now</button>
+                    </form>
                 </div>
             </div>
         </div>

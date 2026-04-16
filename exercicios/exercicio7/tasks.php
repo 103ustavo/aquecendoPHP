@@ -21,10 +21,8 @@ function listTasks(array $tasks)
         require "components/modal.php";
         require "components/card.php";
         echo "
-        <div class=\"d-grid gap-0 row-gap-3 column-gap-3\" style=\"grid-template-columns: repeat(3,1fr); \">
         {$card}
         {$modal}
-        </div>
         ";
     }
 }
@@ -41,27 +39,41 @@ function addTasks(mysqli $connection)
     }
 }
 
-function deleteTask(array $tasks, mysqli $connection)
+function deleteTask(array $tasks, $taskID, mysqli $connection) : bool // parei aqui, função tem que achar tarefa pelos params
 {
-    $id = readline("Digite o ID da tarefa: ");
-    $task = findTaskIndexById($tasks, $id);
-    $query = "DELETE FROM tasks WHERE id={$id}";
+    $query = "DELETE FROM tasks WHERE id={$taskID}";
+    $task = findTaskIndexById($tasks, $taskID);
+    // $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] removida.\e[0m\n";
+    // $message_error = "\n\e[1;31mNão foi possível remover tarefa.\e[0m\n";
+    if (verifyTask($task)) {
+        if (mysqli_query($connection,$query)){
+            // return $message;
+            return true;
+        } else{
+            // return $message_error;
+            return false;
+        }
+    } else{
+        return false;
+    }
+}
 
+function verifyTask(array $task)
+{
     switch ($task) {
         case $task['code'] == "empty":
-            echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
+            // echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
+            return false;
             break;
         case $task['code'] == "not_found":
-            echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
+            // echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
+            return false;
             break;
         case $task['code'] == "found":
-            $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] removida.\e[0m\n";
-            $message_error = "\n\e[1;31mNão foi possível remover tarefa.\e[0m\n";
-            if (mysqli_query($connection, $query)) {
-                echo $message;
-            } else {
-                echo $message_error;
-            }
+            return true;
+            break;
+        default:
+            return false;
     }
 }
 
@@ -105,9 +117,4 @@ function findTaskIndexById(array $tasks, string $id)
                 }
             }
     }
-}
-
-function showMenu()
-{
-    echo "1. Listar tarefas\n2. Adicionar tarefa\n3. Concluir tarefa\n4. Remover tarefa\n5. Sair\n";
 }

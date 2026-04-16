@@ -20,6 +20,32 @@ const loginInputs = {
   password: 0,
 };
 
+async function deleteTaskEvent(task_ID) {
+  const card_task = document.getElementById("card-task");
+  const spinner = document.getElementById("spinner-modal" + task_ID);
+  // const modal = document.getElementById("deleteTask" + task_ID);
+  const modal = bootstrap.Modal.getOrCreateInstance("#deleteTask" + task_ID);
+
+  try {
+    spinner.style.display = "block";
+    const request = await fetch("delete_task.php", {
+      method: "POST",
+      body: new URLSearchParams({ deleteTaskID: task_ID }),
+      headers: new Headers({
+        "Content-Type": "application/x-www-form-urlencoded",
+      }),
+    });
+    if (!request.ok) throw new Error(`Response status: ${request.status}`);
+
+    spinner.style.display = "none";
+    const result = await request.text();
+    modal.hide();
+    
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
 function checkInputs(form) {
   Object.values(inputs).forEach(
     (value) => (form[value.name] = isInputEmpty(value)),
@@ -106,7 +132,10 @@ function submitForm(form) {
 
 function validateEmail(email) {
   // regex encontrado-> https://regex101.com/r/SOgUIV/2
-  return email.match(/^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$/) == null ? false : true;
+  return email.match(/^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$/) ==
+    null
+    ? false
+    : true;
 } // se não estiver em formato de email, retorna false, se estiver em formato de email, retorna true
 
 function sanitizeInput(input) {
