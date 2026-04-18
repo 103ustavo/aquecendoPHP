@@ -23,11 +23,10 @@ const loginInputs = {
 async function deleteTaskEvent(task_ID) {
   const card_task = document.getElementById("card-task");
   const spinner = document.getElementById("spinner-modal" + task_ID);
-  // const modal = document.getElementById("deleteTask" + task_ID);
   const modal = bootstrap.Modal.getOrCreateInstance("#deleteTask" + task_ID);
 
   try {
-    spinner.style.display = "block";
+    spinner.style.display = "block"; // mostra o icone de carregamento
     const request = await fetch("delete_task.php", {
       method: "POST",
       body: new URLSearchParams({ deleteTaskID: task_ID }),
@@ -37,42 +36,81 @@ async function deleteTaskEvent(task_ID) {
     });
     if (!request.ok) throw new Error(`Response status: ${request.status}`);
 
-    spinner.style.display = "none";
-    const result = await request.text();
-    modal.hide();
-    
+    modal.hide(); // esconde o modal
+    spinner.style.display = "none"; // icone de carregamento é escondido
+    window.location.reload(); // recarrega a página
+
   } catch (error) {
     console.error(error.message);
   }
 }
 
-function checkInputs(form) {
+async function addTaskEvent() {
+  const span_message = document.createElement("span"); // cria o elemento HTML span
+  const spinner = document.getElementById("spinner-modal");
+  const footer_modal = spinner.parentElement;
+  const addTaskName = document.getElementById("task_name");
+  const modal = bootstrap.Modal.getOrCreateInstance("#addTask");
+
+  if (isInputEmpty(addTaskName)) { 
+    if (document.getElementById("error_message") != null) {return} // se tiver a error_message, não fica exibindo denovo 
+    span_message.setAttribute("class", "error"); // <span class="error">
+    span_message.id = "error_message"; // <span class="error" id="error_message">
+    span_message.innerHTML = "You must type an valid task name"; // <span class="error" id="error_message">You must...</span>
+    footer_modal.appendChild(span_message); // adiciona o elemento span na mesma div que os botões de 'Close' e 'Add task' estão
+  } else {
+    if (document.getElementById("error_message") == null) { // se não tiver error_message, procede com o código
+    } else {
+      document.getElementById("error_message").style.display = "none"; // se tiver error_message, apaga ele
+    }
+    try {
+      spinner.style.display = "block"; // mostra o icone de carregamento
+      const request = await fetch("add_task.php", {
+        method: "POST",
+        body: new URLSearchParams({ addTaskName: addTaskName.value }),
+        headers: new Headers({
+          "Content-Type": "application/x-www-form-urlencoded",
+        }),
+      });
+      if (!request.ok) throw new Error(`Response status: ${request.status}`);
+
+      spinner.style.display = "none"; // icone de carregamento é escondido
+      addTaskName.value = ""; // esvazia o input de addTask
+      modal.hide(); // esconde o modal
+      window.location.reload(); // recarrega a página
+    } catch (error) {
+      console.error(error.message);
+    }
+  }
+}
+
+function checkFormInputs(formInput_object) { // percorre o objeto de inputs e verifica se tem algum valor ou nao. true|false
   Object.values(inputs).forEach(
-    (value) => (form[value.name] = isInputEmpty(value)),
+    (value) => (formInput_object[value.name] = isInputEmpty(value)),
   );
 }
 
-function isInputEmpty(input) {
-  return input.value.length == 0 ? true : false;
+function isInputEmpty(input) { // verifica se input é vazio/null ou tem espaços. true|false
+  return input.value.trim().length == 0 ? true : false;
 }
 
-function showError(message) {
+function showError(message) { // função especifíca para os forms em Login e SignIn
   errorSpan.classList.add("error");
   errorSpan.innerHTML = message;
   errorSpan.style.display = "none" ? "block" : "none";
 }
 
-function showMessage(message) {
+function showMessage(message) { // função especifíca para os forms em Login e SignIn
   infoSpan.innerHTML = message;
   infoSpan.style.display = "none" ? "block" : "none";
 }
 
-function submitForm(form) {
-  errorSpan.style.display = "none";
-  infoSpan.style.display = "none";
+function submitForm(form) { // verifica tipo de form, checa seus inputs e valida email, retorna true depois se tiver tudo certo
+  errorSpan.style.display = "none"; // limpa mensagens se houver antes
+  infoSpan.style.display = "none"; // limpa mensagens se houver antes
 
   if (form == "signin") {
-    checkInputs(signinInputs);
+    checkFormInputs(signinInputs);
     if (signinInputs.email && signinInputs.name && signinInputs.password) {
       showError("Please don't leave the fields blank");
       return false;
@@ -91,11 +129,10 @@ function submitForm(form) {
       return false;
     } else {
       errorSpan.style.display = "none";
-      //   showMessage("Calma, tá tudo certinho só falta o servidor verificar isso :)");
-      return true; // mudar isso aqui, pro PHP aceitar os dados
+      return true;
     }
   } else if (form == "login") {
-    checkInputs(loginInputs);
+    checkFormInputs(loginInputs);
     if (loginInputs.email && loginInputs.password) {
       showError("Please type your email and password");
       return false;
@@ -111,22 +148,8 @@ function submitForm(form) {
     } else {
       errorSpan.style.display = "none";
       showMessage("Sending login data...");
-      return true; // mudar isso aqui, pro PHP aceitar os dados
+      return true;
     }
-    // switch (loginInputs) {
-    //   case loginInputs.email && loginInputs.password:
-    //     showError("Please type your email and password");
-    //     return false;
-    //   case loginInputs.email:
-    //     showError("Please type your email");
-    //     return false;
-    //   case !validateEmail(loginInputs.value):
-    //     showError("Please type correctly your email");
-    //     return false;
-    //   case loginInputs.password:
-    //     showError("Please type your password");
-    //     return false;
-    // }
   }
 }
 
@@ -147,3 +170,9 @@ function sanitizeInput(input) {
     .replace(/'/g, "&#039;")
     .replace(/!/g, "&excl;");
 }
+
+document.getElementById("task_name").addEventListener("keydown", (e) => { // específico pro input do addTask, detectar o Enter
+  if (e.key == "Enter") {
+    addTaskEvent();
+  }
+});

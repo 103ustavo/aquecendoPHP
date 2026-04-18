@@ -18,42 +18,43 @@ function listTasks(array $tasks)
             $input = "<input type=\"checkbox\" class=\"form-check-input\" id=\"task{$task["id"]}\">";
         }
 
-        require "components/modal.php";
+        require "components/modal_deleteTask.php";
         require "components/card.php";
         echo "
         {$card}
-        {$modal}
-        ";
+        {$modal}\n";
     }
 }
 
-function addTasks(mysqli $connection)
+function addTasks(mysqli $connection, string $task_title,$user_ID)
 {
-    $task_title = readline("Título da tarefa: ");
-    $query = "INSERT INTO tasks (title,done) VALUES ('{$task_title}',0)";
+    $task_title = mysqli_real_escape_string($connection, $task_title);
+    $query = sprintf("INSERT INTO tasks (title,user_id,done) VALUES ('%s','%s',0)", $task_title,$user_ID);
+
     if (mysqli_query($connection, $query)) {
         $task_id = mysqli_insert_id($connection);
-        echo "\n\e[1;32m[{$task_id}] [$task_title] Tarefa adicionada\e[0m. ";
+        return json_encode(['task_ID' => $task_id, 'task_title' => $task_title]);
     } else {
-        echo "\n\e[1;31mErro ao adicionar tarefa [{$task_title}]: \e[0m\n" . mysqli_error($connection);
+        return false;
     }
 }
 
-function deleteTask(array $tasks, $taskID, mysqli $connection) : bool // parei aqui, função tem que achar tarefa pelos params
+function deleteTask(array $tasks, $taskID, mysqli $connection): bool
 {
-    $query = "DELETE FROM tasks WHERE id={$taskID}";
+    $taskID = mysqli_real_escape_string($connection, $taskID);
+    $query = sprintf("DELETE FROM tasks WHERE id=%s", $taskID);
     $task = findTaskIndexById($tasks, $taskID);
     // $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] removida.\e[0m\n";
     // $message_error = "\n\e[1;31mNão foi possível remover tarefa.\e[0m\n";
     if (verifyTask($task)) {
-        if (mysqli_query($connection,$query)){
+        if (mysqli_query($connection, $query)) {
             // return $message;
             return true;
-        } else{
+        } else {
             // return $message_error;
             return false;
         }
-    } else{
+    } else {
         return false;
     }
 }
