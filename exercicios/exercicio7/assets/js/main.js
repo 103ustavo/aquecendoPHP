@@ -10,6 +10,8 @@ const infoSpan = document.getElementById("info");
 const pError = document.querySelector("p.error");
 const inputs = document.getElementsByTagName("input");
 
+const tasks = document.getElementById("tasks-area").getElementsByClassName("form-check-input");
+
 const signinInputs = {
   email: 0,
   name: 0,
@@ -20,28 +22,36 @@ const loginInputs = {
   password: 0,
 };
 
+let tasksToCheck = [];
+
+async function sendRequestToPHP(url, data) {
+  return await fetch(url, {
+    method: "POST",
+    body: new URLSearchParams(data),
+    headers: new Headers({
+      "Content-Type": "application/x-www-form-urlencoded",
+    }),
+  });
+}
+
 async function deleteTaskEvent(task_ID) {
-  const card_task = document.getElementById("card-task");
+  const card_task = document.getElementById("card-task" + task_ID);
   const spinner = document.getElementById("spinner-modal" + task_ID);
   const modal = bootstrap.Modal.getOrCreateInstance("#deleteTask" + task_ID);
 
   try {
     spinner.style.display = "block"; // mostra o icone de carregamento
-    const request = await fetch("delete_task.php", {
-      method: "POST",
-      body: new URLSearchParams({ deleteTaskID: task_ID }),
-      headers: new Headers({
-        "Content-Type": "application/x-www-form-urlencoded",
-      }),
+
+    const response = await sendRequestToPHP("delete_task.php", {
+      deleteTaskID: task_ID,
     });
-    if (!request.ok) throw new Error(`Response status: ${request.status}`);
+    if (!response.ok) throw new Error(`Response status: ${response.status}`);
 
     modal.hide(); // esconde o modal
     spinner.style.display = "none"; // icone de carregamento é escondido
     window.location.reload(); // recarrega a página
-
   } catch (error) {
-    console.error(error.message);
+    console.error(error);
   }
 }
 
@@ -51,61 +61,104 @@ async function addTaskEvent() {
   const footer_modal = spinner.parentElement;
   const addTaskName = document.getElementById("task_name");
   const modal = bootstrap.Modal.getOrCreateInstance("#addTask");
+  if (isInputEmpty(addTaskName)) {
+    if (document.getElementById("error_message") != null) {
+      return;
+    } // se tiver a error_message, não fica exibindo denovo
 
-  if (isInputEmpty(addTaskName)) { 
-    if (document.getElementById("error_message") != null) {return} // se tiver a error_message, não fica exibindo denovo 
-    span_message.setAttribute("class", "error"); // <span class="error">
-    span_message.id = "error_message"; // <span class="error" id="error_message">
-    span_message.innerHTML = "You must type an valid task name"; // <span class="error" id="error_message">You must...</span>
+    span_message.setAttribute("class", "error");
+    span_message.id = "error_message";
+    span_message.innerHTML = "You must type an valid task name";
     footer_modal.appendChild(span_message); // adiciona o elemento span na mesma div que os botões de 'Close' e 'Add task' estão
   } else {
-    if (document.getElementById("error_message") == null) { // se não tiver error_message, procede com o código
+    if (document.getElementById("error_message") == null) {
+      // se não tiver error_message, procede com o código
     } else {
       document.getElementById("error_message").style.display = "none"; // se tiver error_message, apaga ele
     }
     try {
       spinner.style.display = "block"; // mostra o icone de carregamento
-      const request = await fetch("add_task.php", {
-        method: "POST",
-        body: new URLSearchParams({ addTaskName: addTaskName.value }),
-        headers: new Headers({
-          "Content-Type": "application/x-www-form-urlencoded",
-        }),
+
+      const response = await sendRequestToPHP("add_task.php", {
+        addTaskName: sanitizeInput(addTaskName.value),
       });
-      if (!request.ok) throw new Error(`Response status: ${request.status}`);
+      if (!response.ok) throw new Error(`Response status: ${response.status}`);
 
       spinner.style.display = "none"; // icone de carregamento é escondido
       addTaskName.value = ""; // esvazia o input de addTask
       modal.hide(); // esconde o modal
       window.location.reload(); // recarrega a página
     } catch (error) {
-      console.error(error.message);
+      console.error(error);
     }
   }
 }
 
-function checkFormInputs(formInput_object) { // percorre o objeto de inputs e verifica se tem algum valor ou nao. true|false
+async function finishTasksEvent() {
+  const spinner = document.getElementById("spinner-confirmChanges");
+  const modal = bootstrap.Modal.getOrCreateInstance("#confirmChanges");
+
+  try {
+    spinner.style.display = "block"; // mostra o icone de carregamento
+
+    const response = await sendRequestToPHP("finish_task.php", {tasksToCheck: JSON.stringify(tasksToCheck)});
+    if (!response.ok) throw new Error(`Response status: ${response.status}`);
+
+    modal.hide(); // esconde o modal
+    spinner.style.display = "none"; // icone de carregamento é escondido
+    tasksToCheck = []; // reseta as tarefas a serem checadas
+    window.location.reload(); // recarrega a página
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function modalConfirmChanges() {
+  const modal_body = document.getElementById("confirmChanges-modal-body");
+  const tasksToVerify = document.createElement("span");
+  tasksToVerify.id = "confirmChanges-tasks";
+  tasksToVerify.style.fontWeight = 600;
+  modal_body.append(tasksToVerify);
+
+  //
+  tasksToCheck.forEach((i) => {
+    if (modal_body.innerText.includes(document.getElementById("task-title" + i.taskID).innerText)){}
+    // se tiver a tarefa exibida no modal, não coloca no span, evitando ficar duplicando o titulo
+    else {
+      tasksToVerify.innerHTML += document.getElementById("task-title" + i.taskID).innerText + " e ";
+      // adicionar cada tarefa e um "e" no meio delas
+    }
+  });
+    tasksToVerify.innerText = tasksToVerify.innerText.slice(0, -2); // tirar o último "e"
+}
+
+function checkFormInputs(formInput_object) {
+  // percorre o objeto de inputs e verifica se tem algum valor ou nao. true|false
   Object.values(inputs).forEach(
     (value) => (formInput_object[value.name] = isInputEmpty(value)),
   );
 }
 
-function isInputEmpty(input) { // verifica se input é vazio/null ou tem espaços. true|false
+function isInputEmpty(input) {
+  // verifica se input é vazio/null ou tem espaços. true|false
   return input.value.trim().length == 0 ? true : false;
 }
 
-function showError(message) { // função especifíca para os forms em Login e SignIn
+function showError(message) {
+  // função especifíca para os forms em Login e SignIn
   errorSpan.classList.add("error");
   errorSpan.innerHTML = message;
   errorSpan.style.display = "none" ? "block" : "none";
 }
 
-function showMessage(message) { // função especifíca para os forms em Login e SignIn
+function showMessage(message) {
+  // função especifíca para os forms em Login e SignIn
   infoSpan.innerHTML = message;
   infoSpan.style.display = "none" ? "block" : "none";
 }
 
-function submitForm(form) { // verifica tipo de form, checa seus inputs e valida email, retorna true depois se tiver tudo certo
+function submitForm(form) {
+  // verifica tipo de form, checa seus inputs e valida email, retorna true depois se tiver tudo certo
   errorSpan.style.display = "none"; // limpa mensagens se houver antes
   infoSpan.style.display = "none"; // limpa mensagens se houver antes
 
@@ -171,8 +224,83 @@ function sanitizeInput(input) {
     .replace(/!/g, "&excl;");
 }
 
-document.getElementById("task_name").addEventListener("keydown", (e) => { // específico pro input do addTask, detectar o Enter
-  if (e.key == "Enter") {
-    addTaskEvent();
+/**
+ * When the user click on the task he will
+ *
+ * change the status of the task, if he clicked
+ *
+ * on "Pendente", will turn to "Concluida" and vice versa
+ */
+function checkTask(input) {
+  try {
+    if (!input.checked) {
+      input.labels[0].innerText = "Pendente";
+      input.checked = false;
+    } else {
+      input.labels[0].innerText = "Concluída";
+      input.checked = true;
+    }
+  } catch (error) {
+    if (error instanceof TypeError) {
+      console.error(error);
+    }
   }
+}
+
+if (window.location.pathname.includes("dashboard.php")) {
+  document.getElementById("task_name").addEventListener("keydown", (e) => {
+    // específico pro input do addTask, detectar o Enter
+    if (e.key == "Enter") {
+      addTaskEvent();
+    }
+  });
+}
+
+/**
+ * This function will pick all the tasks
+ *
+ * checkbox inputs and will store if they
+ *
+ * are checked or not. true|false
+ *
+ * object "tasksToCheck{}" will be modified
+ */
+function getCheckedTask(input_task) {
+  task = {
+    taskID: input_task.id.replace("task", ""),
+    checked: input_task.checked,
+  };
+
+  let index = tasksToCheck.findIndex((i) => i.taskID == task.taskID);
+  if (index != -1) {
+    tasksToCheck[index]["checked"] = task["checked"];
+  } else {
+    tasksToCheck.push(task);
+  }
+
+  // if (tasksToCheck.find((i) => i.taskID === task.taskID)) {
+  //   tasksToCheck.forEach((i) => {
+  //     if (i.taskID == task.taskID) {
+  //       i.checked = task.checked;
+  //     }
+  //   });
+  // } else {
+  //   tasksToCheck.push(task);
+  // }
+}
+
+// quando clicar no botao "Confirm changes"
+const modal = document.getElementById("confirmChanges");
+modal.addEventListener("show.bs.modal", () => {
+  modalConfirmChanges();
+});
+
+let all_tasks = Object.values(tasks); // pega todas as tarefas em "tasks-area"
+const buttonConfirmChanges = document.getElementById("buttonConfirmChanges");
+all_tasks.forEach((input) => { 
+  input.addEventListener("click", (event) => { // cada click no input de qualquer tarefa
+    if (event.target) checkTask(event.target); // vai verificar se foi realmente no input
+    buttonConfirmChanges.style.display = "block"; // vai mostrar o botao de confirm changes
+    getCheckedTask(event.target); // todas as tarefas que o usuario interagiu/checou, vão ficar guardadas
+  });
 });

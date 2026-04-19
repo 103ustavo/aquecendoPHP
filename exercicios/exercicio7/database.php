@@ -15,7 +15,7 @@ function showResultsDB(mysqli $connection, string $query)
     if (mysqli_num_rows($result) > 0) {
         return mysqli_fetch_all($result, MYSQLI_ASSOC);
     } else {
-        return 0;
+        return false;
     }
 }
 

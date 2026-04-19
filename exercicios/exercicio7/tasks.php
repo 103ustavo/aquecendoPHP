@@ -1,15 +1,20 @@
 <?php
-function getTasks(mysqli $connection, $user_id): array
+function getTasks(mysqli $connection, $user_id)
 {
     $query = "SELECT * FROM tasks WHERE user_id='$user_id'";
-    foreach (showResultsDB($connection, $query) as $i) {
-        $tasks[] = $i;
+    if (!showResultsDB($connection, $query)) {
+        return null;
+    } else {
+        foreach (showResultsDB($connection, $query) as $i) {
+            $tasks[] = $i;
+        }
     }
-    return $tasks;
+    return is_null($tasks) ? null : $tasks;
 }
 
 function listTasks(array $tasks)
 {
+    $counter_variable = 0;
     foreach ($tasks as $task) {
         $task['done'] = $task['done'] ? "Concluída" : "Pendente";
         if ($task['done'] == "Concluída") {
@@ -17,6 +22,8 @@ function listTasks(array $tasks)
         } else {
             $input = "<input type=\"checkbox\" class=\"form-check-input\" id=\"task{$task["id"]}\">";
         }
+
+        ++$counter_variable; // coloquei pra nomear os IDs das tarefas de forma sequencial
 
         require "components/modal_deleteTask.php";
         require "components/card.php";
@@ -26,10 +33,10 @@ function listTasks(array $tasks)
     }
 }
 
-function addTasks(mysqli $connection, string $task_title,$user_ID)
+function addTasks(mysqli $connection, string $task_title, $user_ID)
 {
     $task_title = mysqli_real_escape_string($connection, $task_title);
-    $query = sprintf("INSERT INTO tasks (title,user_id,done) VALUES ('%s','%s',0)", $task_title,$user_ID);
+    $query = sprintf("INSERT INTO tasks (title,user_id,done) VALUES ('%s','%s',0)", $task_title, $user_ID);
 
     if (mysqli_query($connection, $query)) {
         $task_id = mysqli_insert_id($connection);
@@ -44,14 +51,11 @@ function deleteTask(array $tasks, $taskID, mysqli $connection): bool
     $taskID = mysqli_real_escape_string($connection, $taskID);
     $query = sprintf("DELETE FROM tasks WHERE id=%s", $taskID);
     $task = findTaskIndexById($tasks, $taskID);
-    // $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] removida.\e[0m\n";
-    // $message_error = "\n\e[1;31mNão foi possível remover tarefa.\e[0m\n";
+
     if (verifyTask($task)) {
         if (mysqli_query($connection, $query)) {
-            // return $message;
             return true;
         } else {
-            // return $message_error;
             return false;
         }
     } else {
@@ -63,11 +67,9 @@ function verifyTask(array $task)
 {
     switch ($task) {
         case $task['code'] == "empty":
-            // echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
             return false;
             break;
         case $task['code'] == "not_found":
-            // echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
             return false;
             break;
         case $task['code'] == "found":
@@ -78,27 +80,20 @@ function verifyTask(array $task)
     }
 }
 
-function finishTask(array $tasks, mysqli $connection)
+function finishTask($taskID, $userID, $checked, array $tasks, mysqli $connection)
 {
-    $id = readline("Digite o ID da tarefa: ");
-    $task = findTaskIndexById($tasks, $id);
-    $query = "UPDATE tasks SET done = 1 WHERE id={$id}";
+    $taskID = mysqli_real_escape_string($connection, $taskID);
+    $userID = mysqli_real_escape_string($connection, $userID);
+    $checked = !$checked ? 0 : 1;
 
-    switch ($task) {
-        case $task['code'] == "empty":
-            echo "\n\e[1;31mTarefa não localizada, ID inválido\e[0m\n";
-            break;
-        case $task['code'] == "not_found":
-            echo "\n\e[1;31mTarefa não localizada, ID não existe\e[0m\n";
-            break;
-        case $task['code'] == "found":
-            $message = "\n\e[1;32mTarefa [" . $tasks[$task['index']]['title'] . "] concluída.\e[0m\n";
-            $message_error = "\n\e[1;31mNão foi possível concluir tarefa.\e[0m\n";
-            if (mysqli_query($connection, $query)) {
-                echo $message;
-            } else {
-                echo $message_error;
-            }
+    $query = sprintf("UPDATE tasks SET done = %s WHERE id=%s AND user_id=%s", $checked, $taskID, $userID);
+    $task = findTaskIndexById($tasks, $taskID);
+    if (verifyTask($task)) {
+        if (mysqli_query($connection, $query)) {
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 

@@ -34,11 +34,20 @@ $tasks = getTasks($connection, $_SESSION['id']);
                         <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2" />
                     </svg>
                 </button>
-                <?php require "components/modal_addTask.php";?>
+                <button class="btn btn-warning  align-items-center" type="button" data-bs-toggle="modal" data-bs-target="#confirmChanges" id="buttonConfirmChanges" style="display:none;">
+                    Confirm changes
+                </button>
+                <?php require "components/modal_addTask.php"; ?>
+                <?php require "components/modal_confirmChanges.php"; ?>
             </div>
 
-            <div class="d-grid gap-0 row-gap-3 column-gap-3" style="grid-template-columns: repeat(3,1fr); ">
-                <?php listTasks($tasks); ?>
+            <div class="d-grid gap-0 row-gap-3 column-gap-3" style="grid-template-columns: repeat(3,1fr);" id="tasks-area">
+                <?php if ($tasks == null) {
+                    echo "<p class=\"text-center display-6\" ><strong>You don't have tasks</strong></p>";
+                } else {
+                    listTasks($tasks);
+                }
+                ?>
             </div>
         </div>
     </main>

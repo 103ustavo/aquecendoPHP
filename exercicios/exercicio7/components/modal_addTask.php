@@ -20,7 +20,7 @@
                 </div>
                 <form>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-warning" name="addTask" onclick="addTaskEvent()">Add task</button>
+                    <button type="button" class="btn btn-light" name="addTask" onclick="addTaskEvent()">Add task</button>
                     <!-- falta adicionar o que esse botao vai fazer, de resto o modal está funcionando :) -->
                 </form>
             </div>

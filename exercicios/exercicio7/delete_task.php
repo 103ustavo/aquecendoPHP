@@ -15,7 +15,7 @@ if (isset($_POST['deleteTaskID'])) {
     if (empty(trim($_POST['deleteTaskID']))) {
         return json_encode("Error deleting task");
     } else {
-        $task_ID = $_POST['deleteTaskID'];
+        $task_ID = sanitize($_POST['deleteTaskID']);
         sleep(2); // tirar isso aqui, era só pra testar o spinner
         if (deleteTask($user_tasks, $task_ID, $connection)) {
             echo json_encode(['delete_status' => true, 'task_id' => $task_ID]);

@@ -14,7 +14,7 @@ if (isset($_POST['addTaskName'])) {
     if (empty(trim($_POST['addTaskName']))) {
         return json_encode("Error creating new task");
     } else {
-        $task_title = $_POST['addTaskName'];
+        $task_title = sanitize($_POST['addTaskName']);
         sleep(2); // tirar isso aqui, era só pra testar o spinner
         $addTask_status = addTasks($connection, $task_title, $_SESSION['id']);
         if (!$addTask_status) {

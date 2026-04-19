@@ -9,7 +9,6 @@ $loggedOn_navbar = '<ul class="navbar-nav">
                             </button>
                             <ul class="dropdown-menu dropdown-menu-dark">
                                 <li><a class="dropdown-item" href="logout.php">Logout</a></li>
-                                <li><a id="myAccountButton" class="dropdown-item" href="#myAccount">My account</a></li>
                             </ul>
                         </li>
                     </ul>
