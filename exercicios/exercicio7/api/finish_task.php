@@ -3,7 +3,7 @@ require "database.php";
 require "users_functions.php";
 require "form_functions.php";
 require "config.php";
-require "tasks.php";
+require "tasks_functions.php";
 
 session_start(['name' => 'User-Session']);
 !checkSession() ? header("location:login.php") : ""; // se não possui sessão, redireciona pro login 

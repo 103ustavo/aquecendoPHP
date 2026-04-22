@@ -1,8 +1,8 @@
 <?php
-require "database.php";
-require "config.php";
-require "users_functions.php";
-require "tasks.php";
+require "api/database.php";
+require "api/config.php";
+require "api/users_functions.php";
+require "api/tasks_functions.php";
 
 session_start(['name' => 'User-Session']);
 !checkSession() ? header("location:index.php") : ""; // se não possui sessão, redireciona pro login 

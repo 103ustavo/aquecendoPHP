@@ -1,16 +1,11 @@
 <?php
-require 'form_functions.php';
+require "form_functions.php";
 require "database.php";
 require "config.php";
 require "users_functions.php";
 
 session_start(['name' => 'User-Session']);
-checkSession() ? header("location:dashboard.php") : "";
-// if (checkSession()){
-//     header("location:dashboard.php");
-// } else if (!checkSession()){
-//     header("location:index.php");
-// }
+checkSession() ? header("location:dashboard.php") : ""; // se possui sessão, redireciona pro dashboard
 
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
 
@@ -23,7 +18,7 @@ if ($_POST['login_button'] == "submitted") {
         $user = getUser($connection, $email);
 
         if (!$user) {
-            echo json_encode(["status" => 404, "message" => "Usuario nao encontrado"]);
+            echo json_encode(["status" => 404, "message" => "Invalid credentials"]);
         } else {
             $user_hash = $user['password'];
 
@@ -31,7 +26,6 @@ if ($_POST['login_button'] == "submitted") {
                 $_SESSION['id'] = $user['id'];
                 $_SESSION['name'] = $user['name'];
                 $_SESSION['email'] = $user['email'];
-                // header("Location: dashboard.php");
                 echo json_encode(["status" => "200", "redirect_url" => "dashboard.php"]);
             } else { // se a senha não bater
                 unset($_SESSION['id']);

@@ -1,6 +1,7 @@
 const signinEmail = document.getElementById("signinEmail");
 const signinName = document.getElementById("signinName");
 const signinPassword = document.getElementById("signinPassword");
+const formSignin = document.getElementById("formSignin");
 
 const loginEmail = document.getElementById("loginEmail");
 const loginPassword = document.getElementById("loginPassword");
@@ -40,7 +41,7 @@ async function deleteTaskEvent(task_ID) {
   try {
     spinner.style.display = "block"; // mostra o icone de carregamento
 
-    const response = await sendRequestToPHP("delete_task.php", {
+    const response = await sendRequestToPHP("api/delete_task.php", {
       deleteTaskID: task_ID,
     });
     if (!response.ok) throw new Error(`Response status: ${response.status}`);
@@ -77,7 +78,7 @@ async function addTaskEvent() {
     try {
       spinner.style.display = "block"; // mostra o icone de carregamento
 
-      const response = await sendRequestToPHP("add_task.php", {
+      const response = await sendRequestToPHP("api/add_task.php", {
         addTaskName: sanitizeInput(addTaskName.value),
       });
       if (!response.ok) throw new Error(`Response status: ${response.status}`);
@@ -99,7 +100,7 @@ async function finishTasksEvent() {
   try {
     spinner.style.display = "block"; // mostra o icone de carregamento
 
-    const response = await sendRequestToPHP("finish_task.php", {
+    const response = await sendRequestToPHP("api/finish_task.php", {
       tasksToCheck: JSON.stringify(tasksToCheck),
     });
     if (!response.ok) throw new Error(`Response status: ${response.status}`);
@@ -114,7 +115,7 @@ async function finishTasksEvent() {
 }
 
 async function logoutEvent() {
-  return await fetch("logout.php", {
+  return await fetch("api/logout.php", {
     method: "POST",
   });
 }
@@ -122,11 +123,24 @@ async function logoutEvent() {
 async function loginEvent() {
   const data = new FormData(formLogin);
   data.append("login_button", "submitted");
-  const response = await sendRequestToPHP("login.php", data);
+
+  const response = await sendRequestToPHP("api/login.php", data);
+  if (!response.ok) throw new Error(`Response status: ${response.status}`);
+
+  let resultJson = await response.json();
+  if (resultJson.status == 404) showMessage(resultJson.message, "error");
+  if (resultJson.status == 200) window.location.replace(resultJson.redirect_url);
+}
+
+async function signinEvent() {
+  const data = new FormData(formSignin);
+  data.append("signin_button", "submitted");
+
+  const response = await sendRequestToPHP("api/register.php", data);
+
   if (!response.ok) throw new Error(`Response status: ${response.status}`);
   let resultJson = await response.json();
-  // console.log(resultJson);
-  if (resultJson.status == 404) showMessage("Invalid credentials", "error");
+  if (resultJson.status == 404) showMessage(resultJson.message, "error");
   if (resultJson.status == 200) window.location.replace(resultJson.redirect_url);
 }
 
@@ -152,8 +166,8 @@ async function submitForm(form) {
       showMessage("Please type an password", "error");
       return false;
     } else {
-      messageSpan.style.display = "none";
-      return true;
+      showMessage("Sending signin data...", "info");
+      signinEvent();
     }
   } else if (form == "login") {
     checkFormInputs(loginInputs);
@@ -321,7 +335,7 @@ if (window.location.pathname.includes("dashboard.php")) {
     });
   });
 
-    logoutButton.addEventListener("click", async (event) => {
+  logoutButton.addEventListener("click", async (event) => {
     if (event.pointerType === "mouse") {
       // caso seja mouse click
       event.preventDefault();
@@ -340,4 +354,20 @@ if (window.location.pathname.includes("dashboard.php")) {
       event.preventDefault();
     }
   });
+}
+
+if (window.location.pathname.includes("index.php")){ // detectar a tecla Enter, enviar o submit
+  formLogin.addEventListener("keydown",(event)=>{
+  if (event.key == "Enter"){
+    submitForm("login");
+  };
+});
+}
+
+if (window.location.pathname.includes("signin.php")){ // detectar a tecla Enter, enviar o submit
+  formSignin.addEventListener("keydown",(event)=>{
+  if (event.key == "Enter"){
+    submitForm("signin");
+  };
+});
 }

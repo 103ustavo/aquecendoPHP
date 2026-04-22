@@ -1,4 +1,4 @@
-<?php require "users_functions.php";
+<?php require "api/users_functions.php";
 session_start(['name' => 'User-Session']);
 checkSession() ? header("location:dashboard.php") : "";
 ?>

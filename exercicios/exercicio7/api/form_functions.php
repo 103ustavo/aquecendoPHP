@@ -27,7 +27,7 @@ function isInputsEmpty(string $form)
             };
             break;
         case $form == "signin":
-            if ($_POST['email'] && $_POST['name'] && $_POST['password']) {
+            if (sanitize($_POST['email']) && sanitize($_POST['name']) && sanitize($_POST['password'])) {
                 return false;
             } else {
                 return true;
