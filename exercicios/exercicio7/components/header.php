@@ -8,12 +8,12 @@ $loggedOn_navbar = '<ul class="navbar-nav">
                                 </svg>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-dark">
-                                <li><a class="dropdown-item" href="logout.php">Logout</a></li>
+                                <li><a class="dropdown-item" id="logout_button" href="logout.php">Logout</a></li>
                             </ul>
                         </li>
                     </ul>
 ';
-$loggedOff_navbar = '<a href="login.php" class="btn btn-dark btn-outline-light me-2">Login</a>
+$loggedOff_navbar = '<a href="index.php" class="btn btn-dark btn-outline-light me-2">Login</a>
 <a href="signin.php" class="btn btn-primary me-2">Sign-up</a>';
 ?>
 <header class="p-3 text-bg-dark">

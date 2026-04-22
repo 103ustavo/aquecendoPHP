@@ -11,11 +11,11 @@ session_start(['name' => 'User-Session']);
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
 $user_tasks = getTasks($connection, $_SESSION['id']);
 
-if (isset($_POST['deleteTaskID'])) {
-    if (empty(trim($_POST['deleteTaskID']))) {
+if (isset($_POST['deleteTaskID'])) { // se front-end não mandou nada, back-end não manda nada
+    if (empty(trim($_POST['deleteTaskID']))) { // se mandou e está vazio, retorna erro
         return json_encode("Error deleting task");
     } else {
-        $task_ID = sanitize($_POST['deleteTaskID']);
+        $task_ID = sanitize($_POST['deleteTaskID']); // tira caracteres especiais
         sleep(2); // tirar isso aqui, era só pra testar o spinner
         if (deleteTask($user_tasks, $task_ID, $connection)) {
             echo json_encode(['delete_status' => true, 'task_id' => $task_ID]);
@@ -24,4 +24,4 @@ if (isset($_POST['deleteTaskID'])) {
         }
     }
 }
-return json_encode("An error occured when deleting task.");
+echo json_encode("Nothing.");

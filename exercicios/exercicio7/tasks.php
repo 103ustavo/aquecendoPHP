@@ -22,7 +22,7 @@ function listTasks(array $tasks)
         } else {
             $input = "<input type=\"checkbox\" class=\"form-check-input\" id=\"task{$task["id"]}\">";
         }
-
+        // variaveis como $input, $counter_variable, vão ser usadas nos componentes abaixo: $card e $modal
         ++$counter_variable; // coloquei pra nomear os IDs das tarefas de forma sequencial
 
         require "components/modal_deleteTask.php";
@@ -35,7 +35,7 @@ function listTasks(array $tasks)
 
 function addTasks(mysqli $connection, string $task_title, $user_ID)
 {
-    $task_title = mysqli_real_escape_string($connection, $task_title);
+    $task_title = mysqli_real_escape_string($connection, $task_title); // caracteres como ','',\n,\r... vão ser escapados
     $query = sprintf("INSERT INTO tasks (title,user_id,done) VALUES ('%s','%s',0)", $task_title, $user_ID);
 
     if (mysqli_query($connection, $query)) {
@@ -48,7 +48,7 @@ function addTasks(mysqli $connection, string $task_title, $user_ID)
 
 function deleteTask(array $tasks, $taskID, mysqli $connection): bool
 {
-    $taskID = mysqli_real_escape_string($connection, $taskID);
+    $taskID = mysqli_real_escape_string($connection, $taskID); // caracteres como ','',\n,\r... vão ser escapados
     $query = sprintf("DELETE FROM tasks WHERE id=%s", $taskID);
     $task = findTaskIndexById($tasks, $taskID);
 
@@ -82,8 +82,8 @@ function verifyTask(array $task)
 
 function finishTask($taskID, $userID, $checked, array $tasks, mysqli $connection)
 {
-    $taskID = mysqli_real_escape_string($connection, $taskID);
-    $userID = mysqli_real_escape_string($connection, $userID);
+    $taskID = mysqli_real_escape_string($connection, $taskID); // caracteres como ','',\n,\r... vão ser escapados
+    $userID = mysqli_real_escape_string($connection, $userID); // caracteres como ','',\n,\r... vão ser escapados
     $checked = !$checked ? 0 : 1;
 
     $query = sprintf("UPDATE tasks SET done = %s WHERE id=%s AND user_id=%s", $checked, $taskID, $userID);

@@ -5,7 +5,7 @@ require "users_functions.php";
 require "tasks.php";
 
 session_start(['name' => 'User-Session']);
-!checkSession() ? header("location:login.php") : ""; // se não possui sessão, redireciona pro login 
+!checkSession() ? header("location:index.php") : ""; // se não possui sessão, redireciona pro login 
 
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
 $tasks = getTasks($connection, $_SESSION['id']);

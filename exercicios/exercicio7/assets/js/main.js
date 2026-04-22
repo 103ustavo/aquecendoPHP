@@ -4,13 +4,11 @@ const signinPassword = document.getElementById("signinPassword");
 
 const loginEmail = document.getElementById("loginEmail");
 const loginPassword = document.getElementById("loginPassword");
+const formLogin = document.getElementById("formLogin");
 
-const errorSpan = document.getElementById("error");
-const infoSpan = document.getElementById("info");
-const pError = document.querySelector("p.error");
+const messageSpan = document.getElementById("message");
 const inputs = document.getElementsByTagName("input");
-
-const tasks = document.getElementById("tasks-area").getElementsByClassName("form-check-input");
+const logoutButton = document.getElementById("logout_button");
 
 const signinInputs = {
   email: 0,
@@ -101,7 +99,9 @@ async function finishTasksEvent() {
   try {
     spinner.style.display = "block"; // mostra o icone de carregamento
 
-    const response = await sendRequestToPHP("finish_task.php", {tasksToCheck: JSON.stringify(tasksToCheck)});
+    const response = await sendRequestToPHP("finish_task.php", {
+      tasksToCheck: JSON.stringify(tasksToCheck),
+    });
     if (!response.ok) throw new Error(`Response status: ${response.status}`);
 
     modal.hide(); // esconde o modal
@@ -110,6 +110,69 @@ async function finishTasksEvent() {
     window.location.reload(); // recarrega a página
   } catch (error) {
     console.error(error);
+  }
+}
+
+async function logoutEvent() {
+  return await fetch("logout.php", {
+    method: "POST",
+  });
+}
+
+async function loginEvent() {
+  const data = new FormData(formLogin);
+  data.append("login_button", "submitted");
+  const response = await sendRequestToPHP("login.php", data);
+  if (!response.ok) throw new Error(`Response status: ${response.status}`);
+  let resultJson = await response.json();
+  // console.log(resultJson);
+  if (resultJson.status == 404) showMessage("Invalid credentials", "error");
+  if (resultJson.status == 200) window.location.replace(resultJson.redirect_url);
+}
+
+async function submitForm(form) {
+  messageSpan.style.display = "none"; // limpa mensagens se houver antes
+
+  if (form == "signin") {
+    checkFormInputs(signinInputs);
+    if (signinInputs.email && signinInputs.name && signinInputs.password) {
+      showMessage("Please don't leave the fields blank", "error");
+      return false;
+    } else if (signinInputs.email) {
+      showError("Please type an email");
+      return false;
+    } else if (!validateEmail(signinEmail.value)) {
+      // regex funcionando direitinho, com exceção que ele deixa passar o email com um espaço inicial?????
+      showMessage("Please type correctly an email", "error");
+      return false;
+    } else if (signinInputs.name) {
+      showMessage("Please type an name", "error");
+      return false;
+    } else if (signinInputs.password) {
+      showMessage("Please type an password", "error");
+      return false;
+    } else {
+      messageSpan.style.display = "none";
+      return true;
+    }
+  } else if (form == "login") {
+    checkFormInputs(loginInputs);
+    if (loginInputs.email && loginInputs.password) {
+      showMessage("Please type your email and password", "error");
+      return false;
+    } else if (loginInputs.email) {
+      showMessage("Please type your email", "error");
+      return false;
+    } else if (!validateEmail(loginEmail.value)) {
+      showMessage("Please type correctly an email", "error");
+      return false;
+    } else if (loginInputs.password) {
+      showMessage("Please type your password", "error");
+      return false;
+    } else {
+      showMessage("Sending login data...", "info");
+      loginEvent();
+    }
   }
 }
 
@@ -122,14 +185,20 @@ function modalConfirmChanges() {
 
   //
   tasksToCheck.forEach((i) => {
-    if (modal_body.innerText.includes(document.getElementById("task-title" + i.taskID).innerText)){}
+    if (
+      modal_body.innerText.includes(
+        document.getElementById("task-title" + i.taskID).innerText,
+      )
+    ) {
+    }
     // se tiver a tarefa exibida no modal, não coloca no span, evitando ficar duplicando o titulo
     else {
-      tasksToVerify.innerHTML += document.getElementById("task-title" + i.taskID).innerText + " e ";
+      tasksToVerify.innerHTML +=
+        document.getElementById("task-title" + i.taskID).innerText + " e ";
       // adicionar cada tarefa e um "e" no meio delas
     }
   });
-    tasksToVerify.innerText = tasksToVerify.innerText.slice(0, -2); // tirar o último "e"
+  tasksToVerify.innerText = tasksToVerify.innerText.slice(0, -2); // tirar o último "e"
 }
 
 function checkFormInputs(formInput_object) {
@@ -140,69 +209,22 @@ function checkFormInputs(formInput_object) {
 }
 
 function isInputEmpty(input) {
-  // verifica se input é vazio/null ou tem espaços. true|false
-  return input.value.trim().length == 0 ? true : false;
+  // verifica se input é vazio/null ou tem espaços. tem que ser HTMLElement Input
+  return input.value.length == 0 ? true : false;
 }
 
-function showError(message) {
+function showMessage(message, type) {
   // função especifíca para os forms em Login e SignIn
-  errorSpan.classList.add("error");
-  errorSpan.innerHTML = message;
-  errorSpan.style.display = "none" ? "block" : "none";
-}
-
-function showMessage(message) {
-  // função especifíca para os forms em Login e SignIn
-  infoSpan.innerHTML = message;
-  infoSpan.style.display = "none" ? "block" : "none";
-}
-
-function submitForm(form) {
-  // verifica tipo de form, checa seus inputs e valida email, retorna true depois se tiver tudo certo
-  errorSpan.style.display = "none"; // limpa mensagens se houver antes
-  infoSpan.style.display = "none"; // limpa mensagens se houver antes
-
-  if (form == "signin") {
-    checkFormInputs(signinInputs);
-    if (signinInputs.email && signinInputs.name && signinInputs.password) {
-      showError("Please don't leave the fields blank");
-      return false;
-    } else if (signinInputs.email) {
-      showError("Please type an email");
-      return false;
-    } else if (!validateEmail(signinEmail.value)) {
-      // regex funcionando direitinho, com exceção que ele deixa passar o email com um espaço inicial?????
-      showError("Please type correctly an email");
-      return false;
-    } else if (signinInputs.name) {
-      showError("Please type an name");
-      return false;
-    } else if (signinInputs.password) {
-      showError("Please type an password");
-      return false;
-    } else {
-      errorSpan.style.display = "none";
-      return true;
-    }
-  } else if (form == "login") {
-    checkFormInputs(loginInputs);
-    if (loginInputs.email && loginInputs.password) {
-      showError("Please type your email and password");
-      return false;
-    } else if (loginInputs.email) {
-      showError("Please type your email");
-      return false;
-    } else if (!validateEmail(loginEmail.value)) {
-      showError("Please type correctly an email");
-      return false;
-    } else if (loginInputs.password) {
-      showError("Please type your password");
-      return false;
-    } else {
-      errorSpan.style.display = "none";
-      showMessage("Sending login data...");
-      return true;
-    }
+  if (type == "error") {
+    messageSpan.classList.add("error");
+    messageSpan.innerHTML = message;
+    messageSpan.style.display = "none" ? "block" : "none";
+  } else if (type == "info") {
+    // função específica para os forms em Login e SignIn
+    messageSpan.classList.remove("error");
+    messageSpan.innerHTML = message;
+    messageSpan.style.display = "none" ? "block" : "none";
+  } else {
   }
 }
 
@@ -243,17 +265,8 @@ function checkTask(input) {
   } catch (error) {
     if (error instanceof TypeError) {
       console.error(error);
-    }
+    } else console.error(error);
   }
-}
-
-if (window.location.pathname.includes("dashboard.php")) {
-  document.getElementById("task_name").addEventListener("keydown", (e) => {
-    // específico pro input do addTask, detectar o Enter
-    if (e.key == "Enter") {
-      addTaskEvent();
-    }
-  });
 }
 
 /**
@@ -277,30 +290,54 @@ function getCheckedTask(input_task) {
   } else {
     tasksToCheck.push(task);
   }
-
-  // if (tasksToCheck.find((i) => i.taskID === task.taskID)) {
-  //   tasksToCheck.forEach((i) => {
-  //     if (i.taskID == task.taskID) {
-  //       i.checked = task.checked;
-  //     }
-  //   });
-  // } else {
-  //   tasksToCheck.push(task);
-  // }
 }
 
-// quando clicar no botao "Confirm changes"
-const modal = document.getElementById("confirmChanges");
-modal.addEventListener("show.bs.modal", () => {
-  modalConfirmChanges();
-});
+if (window.location.pathname.includes("dashboard.php")) {
+  const buttonConfirmChanges = document.getElementById("buttonConfirmChanges"); // botão do modal de confirm changes
+  const modal = document.getElementById("confirmChanges");
+  const tasks = document
+    .getElementById("tasks-area")
+    .getElementsByClassName("form-check-input");
+  let all_tasks = Object.values(tasks); // pega todos os inputs das tarefas em "tasks-area"
 
-let all_tasks = Object.values(tasks); // pega todas as tarefas em "tasks-area"
-const buttonConfirmChanges = document.getElementById("buttonConfirmChanges");
-all_tasks.forEach((input) => { 
-  input.addEventListener("click", (event) => { // cada click no input de qualquer tarefa
-    if (event.target) checkTask(event.target); // vai verificar se foi realmente no input
-    buttonConfirmChanges.style.display = "block"; // vai mostrar o botao de confirm changes
-    getCheckedTask(event.target); // todas as tarefas que o usuario interagiu/checou, vão ficar guardadas
+  // específico pro input do addTask, detectar o Enter
+  document.getElementById("task_name").addEventListener("keydown", (e) => {
+    if (e.key == "Enter") {
+      addTaskEvent();
+    }
   });
-});
+
+  // quando clicar no botao "Confirm changes"
+  modal.addEventListener("show.bs.modal", () => {
+    modalConfirmChanges();
+  });
+
+  all_tasks.forEach((input) => {
+    input.addEventListener("click", (event) => {
+      // cada click no input de qualquer tarefa
+      if (event.target) checkTask(event.target); // vai verificar se foi realmente no input, sendo no input ele muda o estado da tarefa
+      buttonConfirmChanges.style.display = "block"; // vai mostrar o botao de confirm changes
+      getCheckedTask(event.target); // todas as tarefas que o usuario interagiu/checou, vão ficar guardadas
+    });
+  });
+
+    logoutButton.addEventListener("click", async (event) => {
+    if (event.pointerType === "mouse") {
+      // caso seja mouse click
+      event.preventDefault();
+      const response = await logoutEvent();
+      if (!response.ok) throw new Error(`Response status: ${response.status}`);
+      window.location.reload(); // recarrega a página
+    } else if (event.pointerType === "touch") {
+      // caso seja touch click
+      event.preventDefault();
+      const response = await logoutEvent();
+      if (!response.ok) throw new Error(`Response status: ${response.status}`);
+      window.location.reload(); // recarrega a página
+    } else {
+      // se não for um dos dois, talvez seja automatizado
+      console.log("logout não permitido");
+      event.preventDefault();
+    }
+  });
+}

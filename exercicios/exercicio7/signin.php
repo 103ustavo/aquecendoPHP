@@ -6,10 +6,6 @@ require "users_functions.php";
 
 session_start(['name' => 'User-Session']);
 checkSession() ? header("location:dashboard.php") : ""; // se possui sessão, redireciona pro dashboard
-// session_start(['name' => 'User-Session']);
-// if (checkSession()) {
-//     header("Location:dashboard.php");
-// }
 
 $message = "";
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
@@ -22,7 +18,7 @@ if (isset($_POST['signin_button'])) {
         $name = sanitize($_POST['name']);
         $password = password_hash(sanitize($_POST['password']), PASSWORD_BCRYPT);
         $result = createUser($connection, $name, $email, $password);
-        // print_r(createUser($connection, $name, $email, $password));
+
         if (!$result) {
             $message = '<p class="error">It\'s was not possible create a new user now</p>';
         } else {

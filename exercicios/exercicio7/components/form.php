@@ -1,5 +1,5 @@
 <?php
-$login = "<form action='$action' method='post' id='formLogin'>
+$login = "<form method='post' id='formLogin'>
     <div class='text-white'>
         <h1 class='h3 mb-3 fw-normal'>Log-in</h1>
         <div class='form-group mb-3'>
@@ -8,16 +8,14 @@ $login = "<form action='$action' method='post' id='formLogin'>
         </div>
         <div class='form-group mb-3'>
             <label class='form-label' for='loginPassword'>Password</label>
-            <input type='password' class='form-control' name='password' id='loginPassword' placeholder='Enter your password' onchange='checkInputs(loginInputs)'>
+            <input type='password' class='form-control' name='password' id='loginPassword' placeholder='Enter your password' onchange='checkFormInputs(loginInputs)'>
         </div>
-        $message
-        <span id='error' class='pb-3' style='display:none;'></span>
-        <span id='info' class='pb-3'style='display:none;'></span>
-        <button type='submit' class='btn btn-primary w-100' name='login_button' value='submitted' onclick='return submitForm(\"login\")'>Submit</button>
+        <span id='message' class='pb-3' style='display:none;'></span>
+        <button type='button' class='btn btn-primary w-100' name='login_button' value='submitted' onclick='submitForm(\"login\")'>Submit</button>
     </div>
 </form>";
 
-$signin = "<form action='$action' method='post' id='formSignin'>
+$signin = "<form method='post' id='formSignin'>
     <div class='text-white'>
         <h1 class='h3 mb-3 fw-normal'>Sign-in</h1>
         <div class='form-group mb-3'>
@@ -26,16 +24,14 @@ $signin = "<form action='$action' method='post' id='formSignin'>
         </div>
         <div class='form-group mb-3'>
             <label class='form-label' for='signinEmail'>Email address</label>
-            <input type=d'email' class='form-control' name='email' id='signinEmail' placeholder='Enter your email' onchange='checkInputs(signinInputs)'>
+            <input type=d'email' class='form-control' name='email' id='signinEmail' placeholder='Enter your email' onchange='checkFormInputs(signinInputs)'>
         </div>
         <div class='form-group mb-3'>
             <label class='form-label' for='signinPassword'>Enter a password</label>
             <input type='password' class='form-control' name='password' id='signinPassword' placeholder='Enter your password'>
         </div>
-        $message
-        <span id='error' class='pb-3' style='display:none;'></span>
-        <span id='info' class='pb-3'style='display:none;'></span>
-        <button type='submit' class='btn btn-primary w-100' name='signin_button' value='submitted' onclick='return submitForm(\"signin\")'>Submit</button>
+        <span id='message' class='pb-3' style='display:none;'></span>
+        <button type='button' class='btn btn-primary w-100' name='signin_button' value='submitted' onclick='submitForm(\"signin\")'>Submit</button>
     </div>
 </form>";
 echo $form == 'login' ? $login : $signin;
