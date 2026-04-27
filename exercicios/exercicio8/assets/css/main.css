@@ -1,0 +1,16 @@
+.form-signin{
+    max-width: 400px;
+    padding: 1rem;
+}
+
+.error {
+  color: red;
+}
+
+.success {
+  color: rgb(8, 235, 8);
+}
+
+.error, .success{
+    font-weight: 600;
+}
