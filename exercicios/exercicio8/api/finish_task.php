@@ -11,6 +11,7 @@ session_start(['name' => 'User-Session']);
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
 $user_tasks = getTasks($connection, $_SESSION['id']);
 $error_message = json_encode("Error finishing the tasks");
+$tasksToCheck = [];
 
 if (isset($_POST['tasksToCheck'])) { //
     if (empty(trim($_POST['tasksToCheck']))) {

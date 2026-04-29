@@ -3,7 +3,7 @@
  * Remove caracteres especiais HTML, espaços, barras normais e inversas
  */
 
-function sanitize($data)
+function sanitize(string $data)
 {
     $data = htmlspecialchars($data);
     $data = trim($data);
@@ -11,7 +11,7 @@ function sanitize($data)
     return $data;
 }
 
-function checkPassword($password, $hash)
+function checkPassword(string $password, string $hash)
 {
     return password_verify($password, $hash);
 }

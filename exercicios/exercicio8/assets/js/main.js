@@ -10,6 +10,9 @@ const formLogin = document.getElementById("formLogin");
 const messageSpan = document.getElementById("message");
 const inputs = document.getElementsByTagName("input");
 const logoutButton = document.getElementById("logout_button");
+const searchBarButton = document.getElementById("search_bar_button");
+const searchBar = document.getElementById("search_bar");
+const body = document.querySelector("body");
 
 const signinInputs = {
   email: 0,
@@ -129,7 +132,8 @@ async function loginEvent() {
 
   let resultJson = await response.json();
   if (resultJson.status == 404) showMessage(resultJson.message, "error");
-  if (resultJson.status == 200) window.location.replace(resultJson.redirect_url);
+  if (resultJson.status == 200)
+    window.location.replace(resultJson.redirect_url);
 }
 
 async function signinEvent() {
@@ -141,8 +145,33 @@ async function signinEvent() {
   if (!response.ok) throw new Error(`Response status: ${response.status}`);
   let resultJson = await response.json();
   if (resultJson.status == 404) showMessage(resultJson.message, "error");
-  if (resultJson.status == 200) window.location.replace(resultJson.redirect_url);
+  if (resultJson.status == 200)
+    window.location.replace(resultJson.redirect_url);
 }
+
+async function searchBarEvent() {
+  event.preventDefault();
+  const spinner = document.getElementById("spinner-search");
+  const searchTaskTitle = document.getElementById("search_task_title");
+
+  if (isInputEmpty(searchBar[0])) {
+    showMessage("Please type an valid title.", "error");
+  } else {
+    spinner.style.display = "block";
+    try {
+      const response = await sendRequestToPHP("api/search_task.php", {
+        searchTaskTitle: sanitizeInput(searchTaskTitle.value),
+      });
+      if (!response.ok) throw new Error(`Response status: ${response.status}`);
+      spinner.style.display = "none";
+      let result = await response.json();
+      console.log(JSON.stringify(result));
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+// para consulta SQL, pesquisar sobre "wildcard search" e o operador "LIKE" do SQL...
 
 async function submitForm(form) {
   messageSpan.style.display = "none"; // limpa mensagens se houver antes
@@ -257,8 +286,10 @@ function sanitizeInput(input) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;")
-    .replace(/!/g, "&excl;");
-}
+    .replace(/!/g, "&excl;")
+    .replace(/\?/g, "&quest;")
+    .replace(/\*/g, "&ast;");
+;}
 
 /**
  * When the user click on the task he will
@@ -309,15 +340,55 @@ function getCheckedTask(input_task) {
 if (window.location.pathname.includes("dashboard.php")) {
   const buttonConfirmChanges = document.getElementById("buttonConfirmChanges"); // botão do modal de confirm changes
   const modal = document.getElementById("confirmChanges");
+  const task_name = document.getElementById("task_name");
   const tasks = document
     .getElementById("tasks-area")
     .getElementsByClassName("form-check-input");
   let all_tasks = Object.values(tasks); // pega todos os inputs das tarefas em "tasks-area"
 
-  // específico pro input do addTask, detectar o Enter
-  document.getElementById("task_name").addEventListener("keydown", (e) => {
-    if (e.key == "Enter") {
-      addTaskEvent();
+  body.addEventListener("click", async (event) => {
+    if (event.target == logoutButton) {
+      if (event.pointerType === "mouse") {
+        // caso seja mouse click
+        event.preventDefault();
+        const response = await logoutEvent();
+        if (!response.ok)
+          throw new Error(`Response status: ${response.status}`);
+        window.location.reload(); // recarrega a página
+      } else if (event.pointerType === "touch") {
+        // caso seja touch click
+        event.preventDefault();
+        const response = await logoutEvent();
+        if (!response.ok)
+          throw new Error(`Response status: ${response.status}`);
+        window.location.reload(); // recarrega a página
+      } else {
+        // se não for um dos dois, talvez seja automatizado
+        console.log("logout não permitido");
+        event.preventDefault();
+      }
+    }
+    all_tasks.forEach((input) => {
+      if (event.target == input) {
+        checkTask(event.target); // vai verificar se foi realmente no input, sendo no input ele muda o estado da tarefa
+        buttonConfirmChanges.style.display = "block"; // vai mostrar o botao de confirm changes
+        getCheckedTask(event.target); // todas as tarefas que o usuario interagiu/checou, vão ficar guardadas
+      }
+    });
+  });
+
+  body.addEventListener("keydown", (event) => {
+    if (event.target == task_name) {
+      // específico pro input do addTask, detectar o Enter
+      if (event.key == "Enter") {
+        addTaskEvent();
+      }
+    }
+    if (event.target == searchBar[0]) {
+      // específico pro input do searchBar, detectar o Enter
+      if (event.key == "Enter") {
+        searchBarEvent();
+      }
     }
   });
 
@@ -325,49 +396,22 @@ if (window.location.pathname.includes("dashboard.php")) {
   modal.addEventListener("show.bs.modal", () => {
     modalConfirmChanges();
   });
+}
 
-  all_tasks.forEach((input) => {
-    input.addEventListener("click", (event) => {
-      // cada click no input de qualquer tarefa
-      if (event.target) checkTask(event.target); // vai verificar se foi realmente no input, sendo no input ele muda o estado da tarefa
-      buttonConfirmChanges.style.display = "block"; // vai mostrar o botao de confirm changes
-      getCheckedTask(event.target); // todas as tarefas que o usuario interagiu/checou, vão ficar guardadas
-    });
-  });
-
-  logoutButton.addEventListener("click", async (event) => {
-    if (event.pointerType === "mouse") {
-      // caso seja mouse click
-      event.preventDefault();
-      const response = await logoutEvent();
-      if (!response.ok) throw new Error(`Response status: ${response.status}`);
-      window.location.reload(); // recarrega a página
-    } else if (event.pointerType === "touch") {
-      // caso seja touch click
-      event.preventDefault();
-      const response = await logoutEvent();
-      if (!response.ok) throw new Error(`Response status: ${response.status}`);
-      window.location.reload(); // recarrega a página
-    } else {
-      // se não for um dos dois, talvez seja automatizado
-      console.log("logout não permitido");
-      event.preventDefault();
+if (window.location.pathname.includes("index.php")) {
+  // detectar a tecla Enter, enviar o submit
+  formLogin.addEventListener("keydown", (event) => {
+    if (event.key == "Enter") {
+      submitForm("login");
     }
   });
 }
 
-if (window.location.pathname.includes("index.php")){ // detectar a tecla Enter, enviar o submit
-  formLogin.addEventListener("keydown",(event)=>{
-  if (event.key == "Enter"){
-    submitForm("login");
-  };
-});
-}
-
-if (window.location.pathname.includes("signin.php")){ // detectar a tecla Enter, enviar o submit
-  formSignin.addEventListener("keydown",(event)=>{
-  if (event.key == "Enter"){
-    submitForm("signin");
-  };
-});
+if (window.location.pathname.includes("signin.php")) {
+  // detectar a tecla Enter, enviar o submit
+  formSignin.addEventListener("keydown", (event) => {
+    if (event.key == "Enter") {
+      submitForm("signin");
+    }
+  });
 }

@@ -39,6 +39,7 @@ $tasks = getTasks($connection, $_SESSION['id']);
                 </button>
                 <?php require "components/modal_addTask.php"; ?>
                 <?php require "components/modal_confirmChanges.php"; ?>
+                <?php require "components/search_bar.php"?>
             </div>
 
             <div class="d-grid gap-0 row-gap-3 column-gap-3" style="grid-template-columns: repeat(3,1fr);" id="tasks-area">

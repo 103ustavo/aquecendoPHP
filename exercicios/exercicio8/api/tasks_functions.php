@@ -1,18 +1,27 @@
 <?php
-function getTasks(mysqli $connection, $user_id)
+function getTasks(mysqli $connection, string $user_id) : null|array
 {
     $query = "SELECT * FROM tasks WHERE user_id='$user_id'";
-    if (!showResultsDB($connection, $query)) {
+    $result = showResultsDB($connection, $query);
+    if (!$result) {
         return null;
     } else {
-        foreach (showResultsDB($connection, $query) as $i) {
-            $tasks[] = $i;
-        }
+        return is_null($result) ? null : $result;
     }
-    return is_null($tasks) ? null : $tasks;
 }
 
-function listTasks(array $tasks)
+function searchTask(mysqli $connection, string $user_id, string $task_title_query) : bool|string|array
+{
+    $query = "SELECT id,title,done FROM tasks WHERE user_id='$user_id' AND title LIKE '%$task_title_query%'";
+    $result = showResultsDB($connection, $query);
+    if (!$result) {
+        return false;
+    } else {
+        return $result;
+    }
+}
+
+function listTasks(array $tasks) : void
 {
     $counter_variable = 0;
     foreach ($tasks as $task) {
@@ -33,7 +42,7 @@ function listTasks(array $tasks)
     }
 }
 
-function addTasks(mysqli $connection, string $task_title, $user_ID)
+function addTasks(mysqli $connection, string $task_title, string $user_ID) : string|false
 {
     $task_title = mysqli_real_escape_string($connection, $task_title); // caracteres como ','',\n,\r... vão ser escapados
     $query = sprintf("INSERT INTO tasks (title,user_id,done) VALUES ('%s','%s',0)", $task_title, $user_ID);
@@ -46,7 +55,7 @@ function addTasks(mysqli $connection, string $task_title, $user_ID)
     }
 }
 
-function deleteTask(array $tasks, $taskID, mysqli $connection): bool
+function deleteTask(array $tasks, string $taskID, mysqli $connection): bool
 {
     $taskID = mysqli_real_escape_string($connection, $taskID); // caracteres como ','',\n,\r... vão ser escapados
     $query = sprintf("DELETE FROM tasks WHERE id=%s", $taskID);
@@ -63,26 +72,23 @@ function deleteTask(array $tasks, $taskID, mysqli $connection): bool
     }
 }
 
-function verifyTask(array $task)
+function verifyTask(array $task) : bool
 {
     switch ($task) {
         case $task['code'] == "empty":
             return false;
-            break;
         case $task['code'] == "not_found":
             return false;
-            break;
         case $task['code'] == "found":
             return true;
-            break;
         default:
             return false;
     }
 }
 
-function finishTask($taskID, $userID, $checked, array $tasks, mysqli $connection)
+function finishTask(string $taskID, string $userID, int $checked, array $tasks, mysqli $connection) : bool
 {
-    $taskID = mysqli_real_escape_string($connection, $taskID); // caracteres como ','',\n,\r... vão ser escapados
+    $taskID = mysqli_real_escape_string($connection, $taskID);
     $userID = mysqli_real_escape_string($connection, $userID); // caracteres como ','',\n,\r... vão ser escapados
     $checked = !$checked ? 0 : 1;
 
@@ -94,7 +100,7 @@ function finishTask($taskID, $userID, $checked, array $tasks, mysqli $connection
         } else {
             return false;
         }
-    }
+    }   return false;
 }
 
 function findTaskIndexById(array $tasks, string $id)
@@ -102,10 +108,8 @@ function findTaskIndexById(array $tasks, string $id)
     switch ($id) {
         case is_null($id):
             return ['index' => null, 'code' => "empty"];
-            break;
         case array_search($id, array_column($tasks, 'id')) === false:
             return ['index' => null, 'code' => "not_found"];
-            break;
         default:
             foreach ($tasks as $index => $task) {
                 if ($task['id'] == $id) {
