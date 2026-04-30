@@ -151,21 +151,29 @@ async function signinEvent() {
 
 async function searchBarEvent() {
   event.preventDefault();
-  const spinner = document.getElementById("spinner-search");
   const searchTaskTitle = document.getElementById("search_task_title");
+  const spinner = document.getElementById("spinner-search");
+  const icon_search = document.getElementById("icon-search");
+  const message = document.getElementsByClassName("needs-validation");
 
-  if (isInputEmpty(searchBar[0])) {
-    showMessage("Please type an valid title.", "error");
+  if (isInputEmpty(searchBar[0]) || isInputValid(searchBar[0])) {
+    // showMessage("Please type an valid title.", "error");
+    searchTaskTitle.classList.add("is-invalid");
   } else {
-    spinner.style.display = "block";
+    // if (messageSpan.style.display === "block")
+    //   messageSpan.style.cssText = "display:none !important";
+    searchTaskTitle.classList.remove("is-invalid");
+    icon_search.style.display = "none";
+    spinner.style.display = "block"; // mudar spinner pra dentro do botao de submit
     try {
       const response = await sendRequestToPHP("api/search_task.php", {
         searchTaskTitle: sanitizeInput(searchTaskTitle.value),
       });
       if (!response.ok) throw new Error(`Response status: ${response.status}`);
-      spinner.style.display = "none";
+      spinner.style.display = "none"; // mudar spinner pra dentro do botao de submit
+      icon_search.style.display = "block";
       let result = await response.json();
-      console.log(JSON.stringify(result));
+      console.log(JSON.stringify(result)); // ta dando boa, so falta colocar esse JSON em formato de card no html...
     } catch (error) {
       console.error(error);
     }
@@ -256,6 +264,11 @@ function isInputEmpty(input) {
   return input.value.length == 0 ? true : false;
 }
 
+function isInputValid(input) {
+  let regex = /[`!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~ ]/;
+  return regex.test(input.value) ? true : false;
+}
+
 function showMessage(message, type) {
   // função especifíca para os forms em Login e SignIn
   if (type == "error") {
@@ -289,7 +302,7 @@ function sanitizeInput(input) {
     .replace(/!/g, "&excl;")
     .replace(/\?/g, "&quest;")
     .replace(/\*/g, "&ast;");
-;}
+}
 
 /**
  * When the user click on the task he will

@@ -9,7 +9,7 @@ session_start(['name' => 'User-Session']);
 !checkSession() ? header("location:login.php") : ""; // se não possui sessão, redireciona pro login 
 
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
-$user_tasks = getTasks($connection, $_SESSION['id']);
+$user_tasks = getAllTasks($connection, $_SESSION['id']);
 $error_message = json_encode("Error finishing the tasks");
 $tasksToCheck = [];
 

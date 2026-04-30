@@ -9,7 +9,7 @@ session_start(['name' => 'User-Session']);
 !checkSession() ? header("location:login.php") : ""; // se não possui sessão, redireciona pro login 
 
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
-$user_tasks = getTasks($connection, $_SESSION['id']);
+$user_tasks = getAllTasks($connection, $_SESSION['id']);
 
 if (isset($_POST['deleteTaskID'])) { // se front-end não mandou nada, back-end não manda nada
     if (empty(trim($_POST['deleteTaskID']))) { // se mandou e está vazio, retorna erro
