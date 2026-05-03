@@ -10,25 +10,42 @@ function getAllTasks(mysqli $connection, string $user_id): null|array
     }
 }
 
-function getTasksPerPageWithFilter(mysqli $connection, string $user_id, int $start_from, int $tasks_per_page)
-{
-    echo 0;
-}
-
 function getTasksPerPage(mysqli $connection, string $user_id, int $start_from, int $tasks_per_page): null|array
 {
     $query = "SELECT * FROM tasks WHERE user_id='$user_id' LIMIT $start_from,$tasks_per_page";
-    $result = showResultsDB($connection,$query);
-    if (!$result){
+    $result = showResultsDB($connection, $query);
+    if (!$result) {
         return null;
-    } else{
+    } else {
         return is_null($result) ? null : $result;
     }
 }
 
-function searchTask(mysqli $connection, string $user_id, string $task_title_query): bool|string|array
+function searchTask(mysqli $connection, string $user_id, string $task_title_query, string $filter): null|array|false
 {
-    $query = "SELECT id,title,done FROM tasks WHERE user_id='$user_id' AND title LIKE '%$task_title_query%'";
+    // $queryALL_TASKS = "SELECT * FROM tasks WHERE AND title LIKE '%$task_title_query% AND user_id='$user_id'";
+    // $queryFILTER = "SELECT * FROM tasks WHERE AND title LIKE '%$task_title_query% AND done='$task_done' AND user_id='$user_id'";
+    switch ($filter) {
+        case "todas":
+            $query = "SELECT id,title,done FROM tasks WHERE user_id='$user_id' AND title LIKE '%$task_title_query%'";
+            return querySearchedTask($connection, $query);
+            break;
+        case "pendentes":
+            $query = "SELECT id,title,done FROM tasks WHERE user_id='$user_id' AND title LIKE '%$task_title_query%' AND done=0";
+            return querySearchedTask($connection, $query);
+            break;
+        case "concluidas":
+            $query = "SELECT id,title,done FROM tasks WHERE user_id='$user_id' AND title LIKE '%$task_title_query%' AND done=1";
+            return querySearchedTask($connection, $query);
+            break;
+        default:
+            return null;
+            break;
+    }
+}
+
+function querySearchedTask(mysqli $connection, string $query)
+{
     $result = showResultsDB($connection, $query);
     if (!$result) {
         return false;
@@ -37,24 +54,18 @@ function searchTask(mysqli $connection, string $user_id, string $task_title_quer
     }
 }
 
-function listTasks(array $tasks): void
+function listAllTasks(array $tasks): void
 {
-    $counter_variable = 0;
     foreach ($tasks as $task) {
         $task['done'] = $task['done'] ? "Concluída" : "Pendente";
         if ($task['done'] == "Concluída") {
-            $input = "<input type=\"checkbox\" class=\"form-check-input\" id=\"task{$task["id"]}\" checked>";
+            $input = "<input type=\"checkbox\" class=\"form-check-input task\" id=\"task{$task["id"]}\" checked>";
         } else {
-            $input = "<input type=\"checkbox\" class=\"form-check-input\" id=\"task{$task["id"]}\">";
+            $input = "<input type=\"checkbox\" class=\"form-check-input task\" id=\"task{$task["id"]}\">";
         }
-        // variaveis como $input, $counter_variable, vão ser usadas nos componentes abaixo: $card e $modal
-        ++$counter_variable; // coloquei pra nomear os IDs das tarefas de forma sequencial
 
-        require "components/modal_deleteTask.php";
-        require "components/card.php";
-        echo "
-        {$card}
-        {$modal}\n";
+        require("components/modal_deleteTask.php");
+        require("components/card.php");
     }
 }
 

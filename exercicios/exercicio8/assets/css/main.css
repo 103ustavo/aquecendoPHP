@@ -15,3 +15,8 @@
 .success {
   font-weight: 600;
 }
+
+.error_popover{
+  border-color: #ea868f;
+  background-color: #361f21;
+}

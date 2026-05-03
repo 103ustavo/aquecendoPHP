@@ -1,22 +1,21 @@
-<?php require "api/users_functions.php";
+<?php
+require "api/users_functions.php";
+include "components/form.php";
+
 session_start(['name' => 'User-Session']);
 checkSession() ? header("location:dashboard.php") : "";
+
+$tab_title = "Log-in";
 ?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 
-<head>
-    <title>Log-in</title>
-    <?php require 'components/head.php'; ?>
-</head>
+<?php require 'components/head.php'; ?>
 
-<body class=" vsc-initialized">
+<body class="vsc-initialized">
     <?php include 'components/header.php'; ?>
     <main class="form-signin w-100 m-auto py-4 bg-body-tertiary rounded mt-5">
-        <?php
-        $form = "login";
-        include 'components/form.php'; ?>
-
+        <?php form("login") ?>
     </main>
 </body>
 

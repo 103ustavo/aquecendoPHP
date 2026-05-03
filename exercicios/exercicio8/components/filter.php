@@ -5,23 +5,25 @@
         </svg>
     </button>
     <ul class="dropdown-menu" id="dropdown-filter">
-        <div class="form-check mx-2">
-            <input class="form-check-input" type="checkbox" name="todas" id="checkTodas">
-            <label class="form-check-label" for="checkTodas">
-                Todas
-            </label>
-        </div>
-        <div class="form-check mx-2">
-            <input class="form-check-input" type="checkbox" name="pendentes" id="checkPendentes">
-            <label class="form-check-label" for="checkPendentes">
-                Pendentes
-            </label>
-        </div>
-        <div class="form-check mx-2">
-            <input class="form-check-input" type="checkbox" name="concluidas" id="checkConcluidas">
-            <label class="form-check-label" for="checkConcluidas">
-                Concluídas
-            </label>
+        <div class="form-check">
+            <div class="form-check mx-2">
+                <input class="form-check-input" type="radio" name="filter" value="todas" id="filterTodas" checked>
+                <label class="form-check-label" for="filterTodas">
+                    Todas
+                </label>
+            </div>
+            <div class="form-check mx-2">
+                <input class="form-check-input" type="radio" name="filter" value="pendentes" id="filterPendentes">
+                <label class="form-check-label" for="filterPendentes">
+                    Pendentes
+                </label>
+            </div>
+            <div class="form-check mx-2">
+                <input class="form-check-input" type="radio" name="filter" value="concluidas" id="filterConcluidas">
+                <label class="form-check-label" for="filterConcluidas">
+                    Concluídas
+                </label>
+            </div>
         </div>
     </ul>
 </div>

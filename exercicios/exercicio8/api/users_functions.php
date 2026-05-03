@@ -1,5 +1,5 @@
 <?php
-function getUser(mysqli $connection, string $email)
+function getUser(mysqli $connection, string $email) : bool|array
 {
     $users = [];
     $query = sprintf("SELECT * FROM users WHERE email='%s'", mysqli_real_escape_string($connection, $email));
@@ -16,7 +16,7 @@ function getUser(mysqli $connection, string $email)
     }
 }
 
-function createUser(mysqli $connection, string $new_name, string $new_email, string $new_hash)
+function createUser(mysqli $connection, string $new_name, string $new_email, string $new_hash) : \mysqli_result|bool
 {
     $new_name = mysqli_real_escape_string($connection, $new_name);
     $new_email = mysqli_real_escape_string($connection, $new_email);
@@ -31,7 +31,10 @@ function createUser(mysqli $connection, string $new_name, string $new_email, str
     }
 }
 
-function checkSession()
+/**
+ * check if exists these 3 values: id, name and email if not the session is invalid
+ */
+function checkSession() : bool
 {
     return empty($_SESSION['id']) && empty($_SESSION['name']) && empty($_SESSION['email']) ? false : true;
 }

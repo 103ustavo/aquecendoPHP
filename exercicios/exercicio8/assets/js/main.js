@@ -25,6 +25,7 @@ const loginInputs = {
 };
 
 let tasksToCheck = [];
+let IsTasksBeenSearched = false;
 
 async function sendRequestToPHP(url, data) {
   return await fetch(url, {
@@ -34,6 +35,22 @@ async function sendRequestToPHP(url, data) {
       "Content-Type": "application/x-www-form-urlencoded",
     }),
   });
+}
+
+async function getAllTasks() {
+  const tasks_area = document.getElementById("tasks-area");
+  try {
+    const response = await sendRequestToPHP("api/get_tasks.php", {
+      getAllTasks: true,
+    });
+    if (!response.ok) throw new Error(`Response status: ${response.status}`);
+    const result = await response.json();
+    hideTasks();
+    showSearchedTasks(result);
+    IsTasksBeenSearched = false;
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 async function deleteTaskEvent(task_ID) {
@@ -150,36 +167,50 @@ async function signinEvent() {
 }
 
 async function searchBarEvent() {
+  // search bar, os valores são o title task e filtros
   event.preventDefault();
-  const searchTaskTitle = document.getElementById("search_task_title");
+  const search_bar_values = searchBar.getElementsByTagName("input");
+  const filters = searchBar.getElementsByClassName("form-check-input");
+  const searchTaskTitle = search_bar_values["search_task_title"];
   const spinner = document.getElementById("spinner-search");
   const icon_search = document.getElementById("icon-search");
   const message = document.getElementsByClassName("needs-validation");
-
-  if (isInputEmpty(searchBar[0]) || isInputValid(searchBar[0])) {
-    // showMessage("Please type an valid title.", "error");
-    searchTaskTitle.classList.add("is-invalid");
+  const popover = bootstrap.Popover.getOrCreateInstance("#popoverTaskNotFound");
+  const tasks_area = document.getElementById("tasks-area");
+  // verificar o input do search bar, não pode ser vazio e inválido
+  if (
+    isInputEmpty(searchBar["search_task_title"]) ||
+    isInputValid(searchBar["search_task_title"])
+  ) {
+    searchTaskTitle.classList.add("is-invalid"); // coloca o erro na barra de search
   } else {
-    // if (messageSpan.style.display === "block")
-    //   messageSpan.style.cssText = "display:none !important";
-    searchTaskTitle.classList.remove("is-invalid");
-    icon_search.style.display = "none";
+    searchTaskTitle.classList.remove("is-invalid"); // tira o erro na barra de search
+    icon_search.style.display = "none"; // tira o icone de search
     spinner.style.display = "block"; // mudar spinner pra dentro do botao de submit
     try {
       const response = await sendRequestToPHP("api/search_task.php", {
         searchTaskTitle: sanitizeInput(searchTaskTitle.value),
+        filter: getFilter(),
       });
       if (!response.ok) throw new Error(`Response status: ${response.status}`);
-      spinner.style.display = "none"; // mudar spinner pra dentro do botao de submit
-      icon_search.style.display = "block";
+      spinner.style.display = "none"; // esconde o spinner
+      icon_search.style.display = "block"; // mostra o icone de search
       let result = await response.json();
-      console.log(JSON.stringify(result)); // ta dando boa, so falta colocar esse JSON em formato de card no html...
+
+      if (result.error_result) {
+        if (!popover.tip) popover.show();
+        else;
+      } else {
+        popover.hide();
+        hideTasks();
+        showSearchedTasks(result);
+        IsTasksBeenSearched = true;
+      }
     } catch (error) {
       console.error(error);
     }
   }
 }
-// para consulta SQL, pesquisar sobre "wildcard search" e o operador "LIKE" do SQL...
 
 async function submitForm(form) {
   messageSpan.style.display = "none"; // limpa mensagens se houver antes
@@ -227,6 +258,68 @@ async function submitForm(form) {
   }
 }
 
+function showSearchedTasks(tasks_json) {
+  const tasks_area = document.getElementById("tasks-area");
+
+  tasks_json.forEach((task) => {
+    let task_modal = `<div class="modal fade" tabindex=-1 style="display:none;" id="deleteTask${task.id}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5">Delete task</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure, you want to delete <strong>${task.title}</strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <div class="me-auto">
+                    <div id="spinner-modal${task.id}" class="spinner-border" role="status" style="display:none;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <form>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" name="deleteTask" onclick=deleteTaskEvent(${task.id})>Delete now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>`;
+    let card = `<div class="card p-2" id="card-task${task.id}">
+      <div class="card-body">
+          <h4 class="card-title pe-4" id="task-title${task.id}">${task.title}</h4>
+      </div>
+      <div class="card-text form-check">
+          <label class="form-check-label h5 m-0" id="label-task${task.id}" for="task${task.id}">${task.done == 1 ? "Concluída" : "Pendente"}</label>
+          <input id="task${task.id}" class="form-check-input task" type="checkbox" ${task.done == 1 ? "checked" : ""}>
+      </div>
+      <button type="button" class="btn-close position-absolute top-0 end-0 p-2 m-3 bg-secondary bg-opacity-10" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#deleteTask${task.id}"></button>
+  </div>`;
+
+    tasks_area.insertAdjacentHTML("afterbegin", card);
+    tasks_area.insertAdjacentHTML("afterbegin", task_modal);
+  });
+}
+
+function hideTasks() {
+  // const tasks_area = document.getElementById("tasks-area").children;
+  // while (tasks_area.length > 0) {
+  //   tasks_area[0].remove();
+  // }
+  document.getElementById("tasks-area").innerHTML = "";
+}
+
+function getFilter() {
+  const dropdown_filters = document.getElementById("dropdown-filter");
+  const filters = dropdown_filters.getElementsByTagName("input");
+  for (filter of filters) {
+    if (filter.checked) {
+      return filter.value;
+    }
+  }
+}
+
 function modalConfirmChanges() {
   const modal_body = document.getElementById("confirmChanges-modal-body");
   const tasksToVerify = document.createElement("span");
@@ -234,7 +327,6 @@ function modalConfirmChanges() {
   tasksToVerify.style.fontWeight = 600;
   modal_body.append(tasksToVerify);
 
-  //
   tasksToCheck.forEach((i) => {
     if (
       modal_body.innerText.includes(
@@ -354,10 +446,6 @@ if (window.location.pathname.includes("dashboard.php")) {
   const buttonConfirmChanges = document.getElementById("buttonConfirmChanges"); // botão do modal de confirm changes
   const modal = document.getElementById("confirmChanges");
   const task_name = document.getElementById("task_name");
-  const tasks = document
-    .getElementById("tasks-area")
-    .getElementsByClassName("form-check-input");
-  let all_tasks = Object.values(tasks); // pega todos os inputs das tarefas em "tasks-area"
 
   body.addEventListener("click", async (event) => {
     if (event.target == logoutButton) {
@@ -381,13 +469,11 @@ if (window.location.pathname.includes("dashboard.php")) {
         event.preventDefault();
       }
     }
-    all_tasks.forEach((input) => {
-      if (event.target == input) {
-        checkTask(event.target); // vai verificar se foi realmente no input, sendo no input ele muda o estado da tarefa
-        buttonConfirmChanges.style.display = "block"; // vai mostrar o botao de confirm changes
-        getCheckedTask(event.target); // todas as tarefas que o usuario interagiu/checou, vão ficar guardadas
-      }
-    });
+    if (event.target.classList.contains("task")) {
+      checkTask(event.target); // vai verificar se foi realmente no input, sendo no input ele muda o estado da tarefa
+      buttonConfirmChanges.style.display = "block"; // vai mostrar o botao de confirm changes
+      getCheckedTask(event.target); // todas as tarefas que o usuario interagiu/checou, vão ficar guardadas
+    }
   });
 
   body.addEventListener("keydown", (event) => {
@@ -405,6 +491,12 @@ if (window.location.pathname.includes("dashboard.php")) {
     }
   });
 
+  searchBar.addEventListener("input", (event) => {
+    if (IsTasksBeenSearched) {
+      if (isInputEmpty(event.target))
+        getAllTasks();
+    }
+  });
   // quando clicar no botao "Confirm changes"
   modal.addEventListener("show.bs.modal", () => {
     modalConfirmChanges();
