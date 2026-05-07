@@ -24,8 +24,10 @@ if ($_POST['signin_button'] == "submitted") {
             $_SESSION['id'] = mysqli_insert_id($connection);
             $_SESSION['name'] = $name;
             $_SESSION['email'] = $email;
-            echo json_encode(["status" => "200", "redirect_url" => "dashboard.php"]);
+            echo json_encode(["status" => 200, "redirect_url" => "dashboard.php"]);
         }
     }
+} else {
+    echo json_encode(["status"=>404,"message"=>"Please send an valid signin"]);
 }
 ?>

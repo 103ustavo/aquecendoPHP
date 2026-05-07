@@ -8,8 +8,8 @@
             <div class="modal-body">
                 <p>Type your task name below</p>
                 <div class="form-floating">
-                    <input type="text" class="form-control" id="task_name" placeholder="Task name">
-                    <label for="task_name">Task name</label>
+                    <input type="text" class="form-control" id="task-name" placeholder="Task name">
+                    <label for="task-name">Task name</label>
                 </div>
             </div>
             <div class="modal-footer">

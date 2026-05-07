@@ -21,11 +21,11 @@ if (isset($_POST['tasksToCheck'])) { //
         foreach ($objectToArray as $i) {
             $tasksToCheck[] = get_object_vars($i);
         }
-        sleep(2); // tirar isso aqui, era só pra testar o spinner
         foreach ($tasksToCheck as $task) {
             finishTask($task['taskID'], $_SESSION['id'], $task['checked'], $user_tasks, $connection);
         }
         echo json_encode(count($tasksToCheck) . ": tasks updated");
     }
+} else {
+    echo $error_message;
 }
-return $error_message;

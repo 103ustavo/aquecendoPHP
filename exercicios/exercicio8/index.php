@@ -14,7 +14,7 @@ $tab_title = "Log-in";
 
 <body class="vsc-initialized">
     <?php include 'components/header.php'; ?>
-    <main class="form-signin w-100 m-auto py-4 bg-body-tertiary rounded mt-5">
+    <main class="form-signin w-100 m-auto py-4 bg-body-tertiary rounded mt-5" id="form-login">
         <?php form("login") ?>
     </main>
 </body>

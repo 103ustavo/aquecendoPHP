@@ -17,13 +17,13 @@ if (isset($_POST['searchTaskTitle']) || isset($_POST['filters'])) {
         return $error_message;
     } else {
         $task_title = sanitize($_POST['searchTaskTitle']);
-        sleep(2); // tirar isso aqui, era só pra testar o spinner
-        $searchTask_result = searchTask($connection, $_SESSION['id'], $task_title,$_POST['filter']);
+        $searchTask_result = searchTask($connection, $_SESSION['id'], $task_title, $_POST['filter']);
         if (!$searchTask_result) {
             echo json_encode(['error_result' => 404, 'error_message' => 'none task was found']);
         } else {
             echo json_encode($searchTask_result);
         }
     }
+} else {
+    echo $error_message;
 }
-return $error_message;

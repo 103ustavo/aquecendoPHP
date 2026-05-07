@@ -21,6 +21,18 @@ function getTasksPerPage(mysqli $connection, string $user_id, int $start_from, i
     }
 }
 
+function editTaskTitle(mysqli $connection, string $new_task_title, string $task_id): null|true
+{
+    $query = "UPDATE tasks SET title='$new_task_title' WHERE id=$task_id";
+    $result = mysqli_query($connection, $query);
+    if (!$result) {
+        return null;
+    } else {
+        return $result;
+    }
+}
+
+
 function searchTask(mysqli $connection, string $user_id, string $task_title_query, string $filter): null|array|false
 {
     // $queryALL_TASKS = "SELECT * FROM tasks WHERE AND title LIKE '%$task_title_query% AND user_id='$user_id'";
@@ -54,8 +66,14 @@ function querySearchedTask(mysqli $connection, string $query)
     }
 }
 
+function showNoTasksWarning()
+{
+    echo '<p class="text-center display-6 mt-5" ><strong>You don\'t have tasks</strong></p>';
+}
+
 function listAllTasks(array $tasks): void
 {
+    echo '<div class="d-grid gap-0 row-gap-3 column-gap-3" style="grid-template-columns: repeat(2,1fr);" id="tasks-area">';
     foreach ($tasks as $task) {
         $task['done'] = $task['done'] ? "Concluída" : "Pendente";
         if ($task['done'] == "Concluída") {
@@ -63,10 +81,10 @@ function listAllTasks(array $tasks): void
         } else {
             $input = "<input type=\"checkbox\" class=\"form-check-input task\" id=\"task{$task["id"]}\">";
         }
-
         require("components/modal_deleteTask.php");
         require("components/card.php");
     }
+    echo '</div>';
 }
 
 function addTasks(mysqli $connection, string $task_title, string $user_ID): string|false

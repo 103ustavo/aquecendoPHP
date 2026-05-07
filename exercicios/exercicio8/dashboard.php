@@ -9,10 +9,12 @@ session_start(['name' => 'User-Session']);
 
 $tab_title = "Dashboard";
 $connection = createConnectionDB($server_name, $username, $password, $database_name);
+
 $tasks_per_page = 5;
 $page = isset($_GET['page']) ? (int) $_GET['page'] : 1; // transforma o param "page" de string para int, se não tiver é 
 $start_from = (abs($page) - 1) * $tasks_per_page; // muda conforme as pages mudam
-$total_pages = ceil(count(getAllTasks($connection, $_SESSION['id'])) / $tasks_per_page);
+$total_tasks = !getAllTasks($connection, $_SESSION['id']) ? 0 : count(getAllTasks($connection, $_SESSION['id']));
+$total_pages = ceil($total_tasks / $tasks_per_page);
 // $page = max(1, min($page, $total_pages));
 
 if (isset($_GET['page'])) {
@@ -46,16 +48,14 @@ $tasks = getTasksPerPage($connection, $_SESSION['id'], $start_from, $tasks_per_p
                     Confirm changes
                 </button>
                 <?php require "components/modal_addTask.php"; ?>
+                <?php require "components/modal_editTaskTitle.php"; ?>
                 <?php require "components/modal_confirmChanges.php"; ?>
                 <?php require "components/search_bar.php" ?>
             </div>
+            <?php !$tasks ? showNoTasksWarning() : listAllTasks($tasks); ?>
 
-            <div class="d-grid gap-0 row-gap-3 column-gap-3" style="grid-template-columns: repeat(2,1fr);" id="tasks-area">
-                <?php if ($tasks == null) echo "<p class=\"text-center display-6\" ><strong>You don't have tasks</strong></p>";
-                listAllTasks($tasks); ?>
-            </div>
         </div>
-        <?php require "components/nav_pagination.php" ?>
+        <?php !$tasks ? : include "components/nav_pagination.php" //se não tem tarefa não exibe a paginação?>
     </main>
 </body>
 

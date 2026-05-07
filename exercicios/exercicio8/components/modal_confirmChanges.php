@@ -15,6 +15,7 @@
                     <div id="spinner-confirmChanges" class="spinner-border" role="status" style="display:none;">
                         <span class="visually-hidden">Loading...</span>
                     </div>
+                    <span id="message"></span>
                 </div>
                 <form>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

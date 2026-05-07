@@ -13,6 +13,7 @@ const logoutButton = document.getElementById("logout_button");
 const searchBarButton = document.getElementById("search_bar_button");
 const searchBar = document.getElementById("search_bar");
 const body = document.querySelector("body");
+let tasks_area = document.getElementById("tasks-area");
 
 const signinInputs = {
   email: 0,
@@ -38,7 +39,6 @@ async function sendRequestToPHP(url, data) {
 }
 
 async function getAllTasks() {
-  const tasks_area = document.getElementById("tasks-area");
   try {
     const response = await sendRequestToPHP("api/get_tasks.php", {
       getAllTasks: true,
@@ -78,7 +78,7 @@ async function addTaskEvent() {
   const span_message = document.createElement("span"); // cria o elemento HTML span
   const spinner = document.getElementById("spinner-modal");
   const footer_modal = spinner.parentElement;
-  const addTaskName = document.getElementById("task_name");
+  const addTaskName = document.getElementById("task-name");
   const modal = bootstrap.Modal.getOrCreateInstance("#addTask");
   if (isInputEmpty(addTaskName)) {
     if (document.getElementById("error_message") != null) {
@@ -124,11 +124,13 @@ async function finishTasksEvent() {
       tasksToCheck: JSON.stringify(tasksToCheck),
     });
     if (!response.ok) throw new Error(`Response status: ${response.status}`);
+    const result = await response.json();
+    if(!result) showMessage(result,"error");
 
     modal.hide(); // esconde o modal
     spinner.style.display = "none"; // icone de carregamento é escondido
     tasksToCheck = []; // reseta as tarefas a serem checadas
-    window.location.reload(); // recarrega a página
+    // window.location.reload(); // recarrega a página
   } catch (error) {
     console.error(error);
   }
@@ -176,7 +178,6 @@ async function searchBarEvent() {
   const icon_search = document.getElementById("icon-search");
   const message = document.getElementsByClassName("needs-validation");
   const popover = bootstrap.Popover.getOrCreateInstance("#popoverTaskNotFound");
-  const tasks_area = document.getElementById("tasks-area");
   // verificar o input do search bar, não pode ser vazio e inválido
   if (
     isInputEmpty(searchBar["search_task_title"]) ||
@@ -258,9 +259,62 @@ async function submitForm(form) {
   }
 }
 
-function showSearchedTasks(tasks_json) {
-  const tasks_area = document.getElementById("tasks-area");
+async function editTaskTitleEvent() {
+  event.preventDefault();
+  const spinner = document.getElementById("spinner-edit-task-title");
+  const new_task_title = document.getElementById("new_task_title");
+  const task_id = document.getElementById("editTaskTitle").dataset.id;
+  const error_message = document.getElementById("error_message_task_title");
 
+  if (isInputEmpty(new_task_title) || isInputValid(new_task_title)) {
+    new_task_title.classList.add("is-invalid"); // coloca o erro na barra de search
+    return false;
+  } else {
+    spinner.style.display = "block";
+    new_task_title.classList.remove("is-invalid");
+    try {
+      const response = await sendRequestToPHP("api/edit_task_title.php", {
+        newTaskTitle: sanitizeInput(new_task_title.value),
+        taskID: task_id,
+      });
+      if (!response.ok) throw new Error(`Response status: ${response.status}`);
+      spinner.style.display = "none";
+      const result = await response.json();
+
+      if (result.error_message) {
+        showMessage(error_message,"error");
+      }
+
+      window.location.reload();
+    } catch (error) {
+      console.error("Edit task title event:", error);
+    }
+  }
+}
+
+function modalEditTaskTitle(task_id) {
+  const modal = document.getElementById("editTaskTitle");
+  const task = document.getElementById("card-task" + task_id);
+  const task_title = task.querySelector("h4").innerText;
+  const current_task_title = modal.querySelector("span");
+
+  current_task_title.innerText = task_title;
+  modal.setAttribute("data-id", task_id);
+}
+
+function showEditTaskTitleIcon(task_title_id) {
+  const edit_icon = document.getElementById("edit-task-icon" + task_title_id);
+  // edit_icon.style.display = "block";
+  edit_icon.style.visibility = "visible";
+}
+
+function hideEditTaskTitleIcon(task_title_id) {
+  const edit_icon = document.getElementById("edit-task-icon" + task_title_id);
+  // edit_icon.style.display = "none";
+  edit_icon.style.visibility = "hidden";
+}
+
+function showSearchedTasks(tasks_json) {
   tasks_json.forEach((task) => {
     let task_modal = `<div class="modal fade" tabindex=-1 style="display:none;" id="deleteTask${task.id}">
     <div class="modal-dialog">
@@ -287,15 +341,26 @@ function showSearchedTasks(tasks_json) {
     </div>
 </div>`;
     let card = `<div class="card p-2" id="card-task${task.id}">
-      <div class="card-body">
-          <h4 class="card-title pe-4" id="task-title${task.id}">${task.title}</h4>
-      </div>
-      <div class="card-text form-check">
-          <label class="form-check-label h5 m-0" id="label-task${task.id}" for="task${task.id}">${task.done == 1 ? "Concluída" : "Pendente"}</label>
-          <input id="task${task.id}" class="form-check-input task" type="checkbox" ${task.done == 1 ? "checked" : ""}>
-      </div>
-      <button type="button" class="btn-close position-absolute top-0 end-0 p-2 m-3 bg-secondary bg-opacity-10" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#deleteTask${task.id}"></button>
-  </div>`;
+    <div class="card-body ps-0">
+        <div id="edit-task-title" class="d-flex align-items-center" style="width: fit-content;">
+            <a id="edit-title" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#editTaskTitle" data-id=${task.id} onmouseenter="showEditTaskTitleIcon(this.attributes['data-id'].value)" onmouseleave="hideEditTaskTitleIcon(this.attributes['data-id'].value)">
+                <svg xmlns="http://www.w3.org/2000/svg" id="edit-task-icon${task.id}" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16" style="visibility: hidden;vertical-align:unset !important;pointer-events: none;">
+                    <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                    <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
+                </svg>
+            </a>
+
+            <h4 class="card-title ps-2" id="task-title${task.id}" name="${task.id}">
+                ${task.title}
+            </h4>
+        </div>
+        <div class="card-text form-check">
+            <label class="form-check-label h5 m-0" id="label-task${task.id}" for="task${task.id}">${task.done == 1 ? "Concluída" : "Pendente"}</label>
+            <input id="task${task.id}" class="form-check-input task" type="checkbox" ${task.done == 1 ? "checked" : ""}>
+        </div>
+    </div>
+    <button type="button" class="btn-close position-absolute top-0 end-0 p-2 m-3 bg-secondary bg-opacity-10" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#deleteTask${task.id}"></button>
+</div>`;
 
     tasks_area.insertAdjacentHTML("afterbegin", card);
     tasks_area.insertAdjacentHTML("afterbegin", task_modal);
@@ -303,10 +368,6 @@ function showSearchedTasks(tasks_json) {
 }
 
 function hideTasks() {
-  // const tasks_area = document.getElementById("tasks-area").children;
-  // while (tasks_area.length > 0) {
-  //   tasks_area[0].remove();
-  // }
   document.getElementById("tasks-area").innerHTML = "";
 }
 
@@ -353,11 +414,11 @@ function checkFormInputs(formInput_object) {
 
 function isInputEmpty(input) {
   // verifica se input é vazio/null ou tem espaços. tem que ser HTMLElement Input
-  return input.value.length == 0 ? true : false;
+  return input.value.trim().length == 0 ? true : false;
 }
 
 function isInputValid(input) {
-  let regex = /[`!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~ ]/;
+  let regex = /[`!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~]/;
   return regex.test(input.value) ? true : false;
 }
 
@@ -442,10 +503,23 @@ function getCheckedTask(input_task) {
   }
 }
 
+function hoverTaskTitle(tasks_titles) {
+  for (let task of tasks_titles) {
+    task.addEventListener("mouseenter", (event) => {
+      showEditTaskTitleIcon(event.target.children[1].attributes.name.value);
+    });
+    task.addEventListener("mouseleave", (event) => {
+      hideEditTaskTitleIcon(event.target.children[1].attributes.name.value);
+    });
+  }
+}
 if (window.location.pathname.includes("dashboard.php")) {
   const buttonConfirmChanges = document.getElementById("buttonConfirmChanges"); // botão do modal de confirm changes
-  const modal = document.getElementById("confirmChanges");
-  const task_name = document.getElementById("task_name");
+  const modal_confirm_changes = document.getElementById("confirmChanges");
+  const modal_edit_task_title = document.getElementById("editTaskTitle");
+  const task_name = document.getElementById("task-name");
+  let tasks_titles = body.querySelectorAll("#edit-task-title");
+  const new_task_title = document.getElementById("new_task_title");
 
   body.addEventListener("click", async (event) => {
     if (event.target == logoutButton) {
@@ -489,21 +563,32 @@ if (window.location.pathname.includes("dashboard.php")) {
         searchBarEvent();
       }
     }
+    if (event.target == new_task_title) {
+      // específico pro input do searchBar, detectar o Enter
+      if (event.key == "Enter") {
+        editTaskTitleEvent();
+      }
+    }
   });
 
   searchBar.addEventListener("input", (event) => {
     if (IsTasksBeenSearched) {
-      if (isInputEmpty(event.target))
-        getAllTasks();
+      if (isInputEmpty(event.target)) getAllTasks();
     }
   });
+
   // quando clicar no botao "Confirm changes"
-  modal.addEventListener("show.bs.modal", () => {
+  modal_confirm_changes.addEventListener("show.bs.modal", () => {
     modalConfirmChanges();
+  });
+
+  modal_edit_task_title.addEventListener("show.bs.modal", (event) => {
+    // console.log(event.relatedTarget.attributes['data-id'].value);
+    modalEditTaskTitle(event.relatedTarget.attributes["data-id"].value);
   });
 }
 
-if (window.location.pathname.includes("index.php")) {
+if (document.getElementById("form-login")) {
   // detectar a tecla Enter, enviar o submit
   formLogin.addEventListener("keydown", (event) => {
     if (event.key == "Enter") {
@@ -512,7 +597,8 @@ if (window.location.pathname.includes("index.php")) {
   });
 }
 
-if (window.location.pathname.includes("signin.php")) {
+// if (window.location.pathname.includes("signin.php")) {
+if (document.getElementById("form-signin")) {
   // detectar a tecla Enter, enviar o submit
   formSignin.addEventListener("keydown", (event) => {
     if (event.key == "Enter") {

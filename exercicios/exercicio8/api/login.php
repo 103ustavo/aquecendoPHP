@@ -36,5 +36,5 @@ if ($_POST['login_button'] == "submitted") {
         }
     }
 } else {
-    echo json_encode(["status" => 404, "message" => "Doenst exist"]);
+    echo json_encode(["status" => 404, "message" => "Please send an valid login"]);
 }
