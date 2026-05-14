@@ -53,10 +53,10 @@ async function getAllTasks() {
   }
 }
 
-async function deleteTaskEvent(task_ID) {
-  const card_task = document.getElementById("card-task" + task_ID);
-  const spinner = document.getElementById("spinner-modal" + task_ID);
-  const modal = bootstrap.Modal.getOrCreateInstance("#deleteTask" + task_ID);
+async function deleteTaskEvent() {
+  const task_ID = document.getElementById("edit-title").attributes["data-id"].value;
+  const spinner = document.getElementById("spinner-delete-task");
+  const modal = bootstrap.Modal.getOrCreateInstance("#deleteTask");
 
   try {
     spinner.style.display = "block"; // mostra o icone de carregamento
@@ -76,7 +76,7 @@ async function deleteTaskEvent(task_ID) {
 
 async function addTaskEvent() {
   const span_message = document.createElement("span"); // cria o elemento HTML span
-  const spinner = document.getElementById("spinner-modal");
+  const spinner = document.getElementById("spinner-add-task");
   const footer_modal = spinner.parentElement;
   const addTaskName = document.getElementById("task-name");
   const modal = bootstrap.Modal.getOrCreateInstance("#addTask");
@@ -125,7 +125,7 @@ async function finishTasksEvent() {
     });
     if (!response.ok) throw new Error(`Response status: ${response.status}`);
     const result = await response.json();
-    if(!result) showMessage(result,"error");
+    if (!result) showMessage(result, "error");
 
     modal.hide(); // esconde o modal
     spinner.style.display = "none"; // icone de carregamento é escondido
@@ -282,7 +282,7 @@ async function editTaskTitleEvent() {
       const result = await response.json();
 
       if (result.error_message) {
-        showMessage(error_message,"error");
+        showMessage(error_message, "error");
       }
 
       window.location.reload();
@@ -292,14 +292,48 @@ async function editTaskTitleEvent() {
   }
 }
 
-function modalEditTaskTitle(task_id) {
+function showModalEditTaskTitle(task_ID) {
   const modal = document.getElementById("editTaskTitle");
-  const task = document.getElementById("card-task" + task_id);
+  const task = document.getElementById("card-task" + task_ID);
   const task_title = task.querySelector("h4").innerText;
   const current_task_title = modal.querySelector("span");
 
   current_task_title.innerText = task_title;
-  modal.setAttribute("data-id", task_id);
+  modal.setAttribute("data-id", task_ID);
+}
+
+function showModalConfirmChanges() {
+  const modal_body = document.getElementById("confirmChanges-modal-body");
+  const tasksToVerify = document.createElement("span");
+  tasksToVerify.id = "confirmChanges-tasks";
+  tasksToVerify.style.fontWeight = 600;
+  modal_body.append(tasksToVerify);
+
+  tasksToCheck.forEach((i) => {
+    if (
+      modal_body.innerText.includes(
+        document.getElementById("task-title" + i.taskID).innerText,
+      )
+    ) {
+    }
+    // se tiver a tarefa exibida no modal, não coloca no span, evitando ficar duplicando o titulo
+    else {
+      tasksToVerify.innerHTML +=
+        document.getElementById("task-title" + i.taskID).innerText + " e ";
+      // adicionar cada tarefa e um "e" no meio delas
+    }
+  });
+  tasksToVerify.innerText = tasksToVerify.innerText.slice(0, -2); // tirar o último "e"
+}
+
+function updateModalDeleteTask(task_ID) {
+  const modal = document.getElementById("deleteTask");
+  const task = document.getElementById("card-task" + task_ID);
+  const task_title = task.querySelector("h4").innerText;
+  const delete_task_title = document.getElementById("delete_task_title");
+
+  delete_task_title.innerText = task_title;
+  modal.setAttribute("data-id", task_ID);
 }
 
 function showEditTaskTitleIcon(task_title_id) {
@@ -316,7 +350,7 @@ function hideEditTaskTitleIcon(task_title_id) {
 
 function showSearchedTasks(tasks_json) {
   tasks_json.forEach((task) => {
-    let task_modal = `<div class="modal fade" tabindex=-1 style="display:none;" id="deleteTask${task.id}">
+    let task_modal = `<div class="modal fade" tabindex=-1 style="display:none;" id="deleteTask">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -334,7 +368,7 @@ function showSearchedTasks(tasks_json) {
                 </div>
                 <form>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-danger" name="deleteTask" onclick=deleteTaskEvent(${task.id})>Delete now</button>
+                    <button type="button" class="btn btn-danger" name="deleteTask" onclick=deleteTaskEvent()>Delete now</button>
                 </form>
             </div>
         </div>
@@ -359,7 +393,7 @@ function showSearchedTasks(tasks_json) {
             <input id="task${task.id}" class="form-check-input task" type="checkbox" ${task.done == 1 ? "checked" : ""}>
         </div>
     </div>
-    <button type="button" class="btn-close position-absolute top-0 end-0 p-2 m-3 bg-secondary bg-opacity-10" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#deleteTask${task.id}"></button>
+    <button type="button" class="btn-close position-absolute top-0 end-0 p-2 m-3 bg-secondary bg-opacity-10" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#deleteTask"></button>
 </div>`;
 
     tasks_area.insertAdjacentHTML("afterbegin", card);
@@ -379,30 +413,6 @@ function getFilter() {
       return filter.value;
     }
   }
-}
-
-function modalConfirmChanges() {
-  const modal_body = document.getElementById("confirmChanges-modal-body");
-  const tasksToVerify = document.createElement("span");
-  tasksToVerify.id = "confirmChanges-tasks";
-  tasksToVerify.style.fontWeight = 600;
-  modal_body.append(tasksToVerify);
-
-  tasksToCheck.forEach((i) => {
-    if (
-      modal_body.innerText.includes(
-        document.getElementById("task-title" + i.taskID).innerText,
-      )
-    ) {
-    }
-    // se tiver a tarefa exibida no modal, não coloca no span, evitando ficar duplicando o titulo
-    else {
-      tasksToVerify.innerHTML +=
-        document.getElementById("task-title" + i.taskID).innerText + " e ";
-      // adicionar cada tarefa e um "e" no meio delas
-    }
-  });
-  tasksToVerify.innerText = tasksToVerify.innerText.slice(0, -2); // tirar o último "e"
 }
 
 function checkFormInputs(formInput_object) {
@@ -517,6 +527,7 @@ if (window.location.pathname.includes("dashboard.php")) {
   const buttonConfirmChanges = document.getElementById("buttonConfirmChanges"); // botão do modal de confirm changes
   const modal_confirm_changes = document.getElementById("confirmChanges");
   const modal_edit_task_title = document.getElementById("editTaskTitle");
+  const modal_delete_task = document.getElementById("deleteTask");
   const task_name = document.getElementById("task-name");
   let tasks_titles = body.querySelectorAll("#edit-task-title");
   const new_task_title = document.getElementById("new_task_title");
@@ -577,14 +588,17 @@ if (window.location.pathname.includes("dashboard.php")) {
     }
   });
 
-  // quando clicar no botao "Confirm changes"
+  // quando modal for ativado, Confirm changes
   modal_confirm_changes.addEventListener("show.bs.modal", () => {
-    modalConfirmChanges();
+    showModalConfirmChanges();
   });
-
+  // quando modal for ativado, editar task title
   modal_edit_task_title.addEventListener("show.bs.modal", (event) => {
-    // console.log(event.relatedTarget.attributes['data-id'].value);
-    modalEditTaskTitle(event.relatedTarget.attributes["data-id"].value);
+    // console.log(event.relatedTarget.attributes);
+    showModalEditTaskTitle(event.relatedTarget.attributes["data-id"].value);
+  });
+  modal_delete_task.addEventListener("show.bs.modal", (event) => {
+    updateModalDeleteTask(event.relatedTarget.parentElement.dataset.id);
   });
 }
 

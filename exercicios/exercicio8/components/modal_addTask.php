@@ -14,7 +14,7 @@
             </div>
             <div class="modal-footer">
                 <div class="me-auto">
-                    <div id="spinner-modal" class="spinner-border" role="status" style="display:none;">
+                    <div id="spinner-add-task" class="spinner-border" role="status" style="display:none;">
                         <span class="visually-hidden">Loading...</span>
                     </div>
                 </div>

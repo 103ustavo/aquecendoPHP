@@ -1,4 +1,4 @@
-<div class="card p-2" id="card-task<?= $task["id"] ?>">
+<div class="card p-2" id="card-task<?= $task["id"] ?>" data-id=<?= $task['id'] ?>>
     <div class="card-body ps-0">
         <div id="edit-task-title" class="d-flex align-items-center" style="width: fit-content;">
             <a id="edit-title" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#editTaskTitle" data-id=<?= $task['id'] ?> onmouseenter="showEditTaskTitleIcon(this.attributes['data-id'].value)" onmouseleave="hideEditTaskTitleIcon(this.attributes['data-id'].value)">
@@ -17,5 +17,5 @@
             <?= $input ?>
         </div>
     </div>
-    <button type="button" class="btn-close position-absolute top-0 end-0 p-2 m-3 bg-secondary bg-opacity-10" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#deleteTask<?= $task['id'] ?>"></button>
+    <button type="button" class="btn-close position-absolute top-0 end-0 p-2 m-3 bg-secondary bg-opacity-10" aria-label="Delete" data-bs-toggle="modal" data-bs-target="#deleteTask"></button>
 </div>

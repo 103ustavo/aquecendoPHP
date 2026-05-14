@@ -1,4 +1,4 @@
-<div class="modal fade" tabindex=-1 style="display:none;" id="deleteTask<?= $task['id'] ?>">
+<div class="modal fade" tabindex="-1" style="display:none;" id="deleteTask">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -6,17 +6,17 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Are you sure, you want to delete <strong><?= $task['title'] ?></strong>?</p>
+                <p>Are you sure, you want to delete <strong><span id='delete_task_title'></span></strong>?</p>
             </div>
             <div class="modal-footer">
                 <div class="me-auto">
-                    <div id="spinner-modal<?= $task['id'] ?>" class="spinner-border" role="status" style="display:none;">
+                    <div id="spinner-delete-task" class="spinner-border" role="status" style="display:none;">
                         <span class="visually-hidden">Loading...</span>
                     </div>
                 </div>
                 <form>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-danger" name="deleteTask" onclick=deleteTaskEvent(<?= $task['id'] ?>)>Delete now</button>
+                    <button type="button" class="btn btn-danger" name="deleteTask" onclick=deleteTaskEvent()>Delete now</button>
                 </form>
             </div>
         </div>

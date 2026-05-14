@@ -50,6 +50,7 @@ $tasks = getTasksPerPage($connection, $_SESSION['id'], $start_from, $tasks_per_p
                 <?php require "components/modal_addTask.php"; ?>
                 <?php require "components/modal_editTaskTitle.php"; ?>
                 <?php require "components/modal_confirmChanges.php"; ?>
+                <?php require "components/modal_deleteTask.php"; ?>
                 <?php require "components/search_bar.php" ?>
             </div>
             <?php !$tasks ? showNoTasksWarning() : listAllTasks($tasks); ?>

@@ -33,7 +33,7 @@ function editTaskTitle(mysqli $connection, string $new_task_title, string $task_
 }
 
 
-function searchTask(mysqli $connection, string $user_id, string $task_title_query, string $filter): null|array|false
+function searchTask(mysqli $connection, string $user_id, string $task_title_query, string $filter): array|false
 {
     // $queryALL_TASKS = "SELECT * FROM tasks WHERE AND title LIKE '%$task_title_query% AND user_id='$user_id'";
     // $queryFILTER = "SELECT * FROM tasks WHERE AND title LIKE '%$task_title_query% AND done='$task_done' AND user_id='$user_id'";
@@ -51,12 +51,12 @@ function searchTask(mysqli $connection, string $user_id, string $task_title_quer
             return querySearchedTask($connection, $query);
             break;
         default:
-            return null;
+            return false;
             break;
     }
 }
 
-function querySearchedTask(mysqli $connection, string $query)
+function querySearchedTask(mysqli $connection, string $query) : array|false
 {
     $result = showResultsDB($connection, $query);
     if (!$result) {
@@ -66,7 +66,7 @@ function querySearchedTask(mysqli $connection, string $query)
     }
 }
 
-function showNoTasksWarning()
+function showNoTasksWarning() : void
 {
     echo '<p class="text-center display-6 mt-5" ><strong>You don\'t have tasks</strong></p>';
 }
@@ -81,7 +81,6 @@ function listAllTasks(array $tasks): void
         } else {
             $input = "<input type=\"checkbox\" class=\"form-check-input task\" id=\"task{$task["id"]}\">";
         }
-        require("components/modal_deleteTask.php");
         require("components/card.php");
     }
     echo '</div>';
