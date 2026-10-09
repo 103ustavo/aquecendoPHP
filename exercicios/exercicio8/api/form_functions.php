@@ -1,9 +1,4 @@
 <?php
-
-/**
- * Remove caracteres especiais HTML, espaços, barras normais e inversas
- */
-
 function sanitize(string $data): string
 {
     $data = htmlspecialchars($data);

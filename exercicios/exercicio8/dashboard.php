@@ -1,19 +1,17 @@
 <?php
-require "api/database.php";
-require "api/config.php";
-require "api/users_functions.php";
-require "api/tasks_functions.php";
+require "api/api.php";
+
+$api = new API();
 
 session_start(['name' => 'User-Session']);
-!checkSession() ? header("location:index.php") : ""; // se não possui sessão, redireciona pro login 
+!$api->checkSession() ? header("location:index.php") : ""; // se não possui sessão, redireciona pro login 
 
 $tab_title = "Dashboard";
-$connection = createConnectionDB($server_name, $username, $password, $database_name);
 
 $tasks_per_page = 5;
 $page = isset($_GET['page']) ? (int) $_GET['page'] : 1; // transforma o param "page" de string para int, se não tiver é 
 $start_from = (abs($page) - 1) * $tasks_per_page; // muda conforme as pages mudam
-$total_tasks = !getAllTasks($connection, $_SESSION['id']) ? 0 : count(getAllTasks($connection, $_SESSION['id']));
+$total_tasks = !$api->getAllTasks($_SESSION['id']) ? 0 : count($api->getAllTasks($_SESSION['id']));
 $total_pages = ceil($total_tasks / $tasks_per_page);
 // $page = max(1, min($page, $total_pages));
 
@@ -21,7 +19,7 @@ if (isset($_GET['page'])) {
     if ($_GET['page'] > $total_pages || $_GET['page'] <= 0) header("location:dashboard.php?page=1"); // se page for maior ou menor que o total de pages, redireciona pro dashboard.php
 }
 
-$tasks = getTasksPerPage($connection, $_SESSION['id'], $start_from, $tasks_per_page);
+$tasks = $api->getTasksPerPage($_SESSION['id'], $start_from, $tasks_per_page);
 
 ?>
 
@@ -31,7 +29,16 @@ $tasks = getTasksPerPage($connection, $_SESSION['id'], $start_from, $tasks_per_p
 <?php require 'components/head.php'; ?>
 
 <body class=" vsc-initialized">
-    <?php include 'components/header.php'; ?>
+    <header class="p-3 text-bg-dark">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-between border-bottom py-3">
+                <p class="d-flex align-items-center mb-2 mb-lg-0 text-white text-decoration-none fs-3">Exercicio 08</p>
+                <div class="text-end">
+                    <?php require("components/navbar_loggedOn.php"); ?>
+                </div>
+            </div>
+        </div>
+    </header>
 
     <main class="container">
         <h1 class="display-3 text-start">Bem-vindo ao sistema <?php echo $_SESSION['name'] ?>!</h1>
@@ -53,10 +60,34 @@ $tasks = getTasksPerPage($connection, $_SESSION['id'], $start_from, $tasks_per_p
                 <?php require "components/modal_deleteTask.php"; ?>
                 <?php require "components/search_bar.php" ?>
             </div>
-            <?php !$tasks ? showNoTasksWarning() : listAllTasks($tasks); ?>
+            <?php !$tasks ? API::showNoTasksWarning() : API::listAllTasks($tasks); ?>
 
         </div>
-        <?php !$tasks ? : include "components/nav_pagination.php" //se não tem tarefa não exibe a paginação?>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <?php if ($page > 1) { ?>
+                    <li class="page-item"><a class="page-link" href="?page=<?php echo $page - 1; ?>">Previous</a></li>
+                <?php } else { ?>
+                    <li class="page-item disabled"><a class="page-link" href="?page=<?php echo $page - 1; ?>">Previous</a></li>
+                <?php } ?>
+
+                <?php for ($i = 1; $i <= $total_pages; $i++) { ?>
+                    <?php
+                    if ($page == $i) {
+                        echo "<li class=\"page-item active\"><a class=\"page-link\" href=\"?page={$i}\">$i</a></li>";
+                    } else {
+                        echo "<li class=\"page-item\"><a class=\"page-link\" href=\"?page={$i}\">$i</a></li>";
+                    }
+                    ?>
+                <?php } ?>
+
+                <?php if ($page < $total_pages) { ?>
+                    <li class="page-item"><a class="page-link" href="?page=<?php echo $page + 1; ?>">Next</a></li>
+                <?php } else { ?>
+                    <li class="page-item disabled"><a class="page-link" href="?page=<?php echo $page + 1; ?>">Next</a></li>
+                <?php } ?>
+            </ul>
+        </nav>
     </main>
 </body>
 

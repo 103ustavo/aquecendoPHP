@@ -1,9 +1,8 @@
 <?php
-require "api/users_functions.php";
-include "components/form.php";
+require "api/api.php";
 
 session_start(['name' => 'User-Session']);
-checkSession() ? header("location:dashboard.php") : "";
+API::checkSession() ? header("location:dashboard.php") : "";
 
 $tab_title = "Sign-in";
 ?>
@@ -15,7 +14,7 @@ $tab_title = "Sign-in";
 <body class=" vsc-initialized">
     <?php include 'components/header.php'; ?>
     <main class="form-signin w-100 m-auto py-4 bg-body-tertiary rounded mt-5" id="form-signin">
-        <?php form("signin") ?>
+        <?php require 'components/form_signin.php' ?>
     </main>
 
 </body>

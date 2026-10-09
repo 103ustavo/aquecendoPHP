@@ -1,13 +1,11 @@
 <?php
+require "api.php";
 require "form_functions.php";
-require "database.php";
-require "config.php";
-require "users_functions.php";
+
+$api = new API();
 
 session_start(['name' => 'User-Session']);
-checkSession() ? header("location:dashboard.php") : ""; // se possui sessão, redireciona pro dashboard
-
-$connection = createConnectionDB($server_name, $username, $password, $database_name);
+$api->checkSession() ? header("location:dashboard.php") : ""; // se possui sessão, redireciona pro dashboard
 
 if ($_POST['login_button'] == "submitted") {
     if (isInputsEmpty('login')) {
@@ -15,7 +13,7 @@ if ($_POST['login_button'] == "submitted") {
     } else {
         $email = sanitize($_POST['email']);
         $password = sanitize($_POST['password']);
-        $user = getUser($connection, $email);
+        $user = $api->getUser($email);
 
         if (!$user) {
             echo json_encode(["status" => 404, "message" => "Invalid credentials"]);

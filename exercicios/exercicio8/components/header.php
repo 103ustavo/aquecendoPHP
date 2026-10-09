@@ -3,7 +3,7 @@
             <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-between border-bottom py-3">
                 <p class="d-flex align-items-center mb-2 mb-lg-0 text-white text-decoration-none fs-3">Exercicio 08</p>
                 <div class="text-end">
-                    <?php checkSession() ? require("navbar_loggedOn.php") : require("navbar_loggedOff.php"); ?>
+                    <?php API::checkSession() ? require("navbar_loggedOn.php") : require("navbar_loggedOff.php"); ?>
                 </div>
             </div>
         </div>

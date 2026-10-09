@@ -54,10 +54,11 @@ async function getAllTasks() {
 }
 
 async function deleteTaskEvent() {
-  const task_ID = document.getElementById("edit-title").attributes["data-id"].value;
+  const task_ID =
+    document.getElementById("deleteTask").attributes["data-id"].value;
   const spinner = document.getElementById("spinner-delete-task");
   const modal = bootstrap.Modal.getOrCreateInstance("#deleteTask");
-
+  console.log(task_ID);
   try {
     spinner.style.display = "block"; // mostra o icone de carregamento
 
@@ -130,7 +131,7 @@ async function finishTasksEvent() {
     modal.hide(); // esconde o modal
     spinner.style.display = "none"; // icone de carregamento é escondido
     tasksToCheck = []; // reseta as tarefas a serem checadas
-    // window.location.reload(); // recarrega a página
+    window.location.reload(); // recarrega a página
   } catch (error) {
     console.error(error);
   }
